@@ -32,5 +32,6 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: spacing.md, gap: spacing.lg },
+  // Keeps the phone layout on wide screens (tablet and web).
+  content: { width: '100%', maxWidth: 430, alignSelf: 'center', padding: spacing.md, gap: spacing.lg },
 });

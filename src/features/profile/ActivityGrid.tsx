@@ -62,9 +62,9 @@ export function ActivityGrid() {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', gap: 3, marginTop: spacing.sm },
-  week: { flex: 1, gap: 3 },
-  cell: { aspectRatio: 1, borderRadius: 4 },
-  selected: { borderWidth: 2, borderColor: colors.ink },
+  week: { gap: 3 },
+  cell: { width: 11, height: 11, borderRadius: 2 },
+  selected: { borderWidth: 1.5, borderColor: colors.ink },
   footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm },
   legend: { flexDirection: 'row', gap: 3 },
   swatch: { width: 10, height: 10, borderRadius: 2 },
