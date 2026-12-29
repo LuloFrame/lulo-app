@@ -1,0 +1,28 @@
+#!/bin/sh
+# Local guard for main: no direct pushes, no force pushes, no branch deletion.
+# Not a substitute for GitHub branch protection (needs Pro or a public repo).
+# Enable once per clone: git config core.hooksPath .githooks
+
+PROTECTED="refs/heads/main"
+ZERO="0000000000000000000000000000000000000000"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "$PROTECTED" ]; then
+    echo "pre-push: blocked. Direct pushes to main are not allowed." >&2
+    echo "Push a branch and open a PR instead." >&2
+    exit 1
+  fi
+
+  if [ "$local_sha" = "$ZERO" ]; then
+    echo "pre-push: blocked. Deleting remote branches from the CLI is not allowed ($remote_ref)." >&2
+    exit 1
+  fi
+
+  # Force push = remote tip is not an ancestor of what we send.
+  if [ "$remote_sha" != "$ZERO" ] && ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+    echo "pre-push: blocked. Non-fast-forward (force) push to $remote_ref." >&2
+    exit 1
+  fi
+done
+
+exit 0
