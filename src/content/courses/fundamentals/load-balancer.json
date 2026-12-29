@@ -16,12 +16,12 @@
     "why": "El usuario no sabe cuál está libre. Un intermediario sí puede saberlo: ese es el load balancer."
   },
   "how": [
-    "El balanceador de carga (load balancer) es el que recibe todas las peticiones y se las pasa a uno de tus servidores. El usuario solo conoce una dirección.",
-    "La forma más simple de repartir es por turnos (round robin): la primera al servidor 1, la segunda al 2, la tercera al 3 y vuelve a empezar.",
-    "Además revisa que cada servidor responda (health check). Si uno se cae, deja de mandarle peticiones y reparte entre los demás."
+    "El load balancer es la puerta de entrada: recibe todo y decide quién atiende.",
+    "Reparte por turnos (round robin): uno, dos, tres, y vuelve a empezar.",
+    "Revisa que cada servidor responda (health check). Si uno no, lo salta."
   ],
   "simulator": {
-    "task": "Llegan 300 peticiones por segundo a un solo servidor. Agrega servidores hasta que ninguno se sature. Luego apaga uno.",
+    "task": "300 peticiones y un servidor. Agrega más y luego apaga uno.",
     "trafficRps": 300,
     "servers": 1,
     "capacityRps": 100
@@ -65,22 +65,25 @@
     },
     "how": [
       {
-        "trafficRps": 270,
+        "trafficRps": 180,
         "capacityRps": 100,
-        "servers": 3
+        "servers": 3,
+        "view": "entry"
       },
       {
-        "trafficRps": 270,
+        "trafficRps": 180,
         "capacityRps": 100,
-        "servers": 3
+        "servers": 3,
+        "view": "turns"
       },
       {
-        "trafficRps": 270,
+        "trafficRps": 180,
         "capacityRps": 100,
         "servers": 3,
         "down": [
           2
-        ]
+        ],
+        "view": "health"
       }
     ]
   }

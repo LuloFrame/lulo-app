@@ -44,12 +44,14 @@ export function LessonPlayer({ lesson, renderSimulator, onDone }: Props) {
         </Text>
       </View>
 
+      {/* Outside the scroll, so it never slides under the progress bar. */}
+      <Animated.Text key={`label-${index}`} entering={FadeIn.duration(400)} style={[text.label, styles.label]}>
+        {step.label}
+      </Animated.Text>
+
       {/* The key replays the entrance and resets scroll and simulator on each step. */}
       <Animated.View key={index} entering={SlideInRight.springify().damping(22).stiffness(220)} style={styles.page}>
-        <ScrollView contentContainerStyle={[styles.column, styles.content]}>
-          <Animated.Text entering={FadeIn.duration(400)} style={[text.label, styles.label]}>
-            {step.label}
-          </Animated.Text>
+        <ScrollView style={styles.scroll} contentContainerStyle={[styles.column, styles.content]}>
           {step.kind === 'text' && (
             <>
               {step.glyph && <Glyph name={step.glyph} />}
@@ -96,10 +98,12 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.md },
   close: { color: colors.muted, fontSize: 18 },
   progress: { flex: 1 },
-  page: { flex: 1 },
-  content: { flexGrow: 1, justifyContent: 'center', paddingVertical: spacing.lg, gap: spacing.lg },
-  label: { textAlign: 'center', color: colors.accent },
-  panel: { padding: spacing.md, borderRadius: radius.card, borderWidth: 1, borderColor: colors.raised, backgroundColor: '#1e2030' },
+  // minHeight 0 lets the page shrink, so only its content scrolls and the footer stays put (web).
+  page: { flex: 1, minHeight: 0 },
+  scroll: { flex: 1 },
+  content: { flexGrow: 1, justifyContent: 'center', paddingVertical: spacing.md, gap: spacing.md },
+  label: { textAlign: 'center', color: colors.accent, paddingTop: spacing.md },
+  panel: { width: '100%', maxWidth: 300, alignSelf: 'center', padding: spacing.sm, borderRadius: radius.card, borderWidth: 1, borderColor: colors.raised, backgroundColor: '#1e2030' },
   footer: { flexDirection: 'row', gap: spacing.sm, paddingBottom: spacing.md },
   next: { flex: 1 },
 });

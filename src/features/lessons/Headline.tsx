@@ -9,7 +9,7 @@ export function Headline({ body }: { body: string }) {
   const [first, rest] = cut > 0 ? [body.slice(0, cut), body.slice(cut + 1)] : [body, ''];
   return (
     <>
-      <Animated.Text entering={FadeInDown.delay(80).duration(500)} style={styles.first}>
+      <Animated.Text entering={FadeInDown.delay(80).duration(500)} style={[styles.first, first.length > 60 && styles.long]}>
         {first}
       </Animated.Text>
       {rest !== '' && (
@@ -23,5 +23,6 @@ export function Headline({ body }: { body: string }) {
 
 const styles = StyleSheet.create({
   first: { fontFamily: fonts.semibold, fontSize: 28, lineHeight: 34, letterSpacing: -0.7, color: colors.ink },
-  rest: { fontFamily: fonts.medium, fontSize: 19, lineHeight: 28, letterSpacing: -0.2, color: colors.muted },
+  long: { fontSize: 23, lineHeight: 30, letterSpacing: -0.5 },
+  rest: { fontFamily: fonts.medium, fontSize: 17, lineHeight: 25, letterSpacing: -0.2, color: colors.muted },
 });

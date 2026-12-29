@@ -15,7 +15,7 @@ export type Simulator = {
 };
 
 /** Servers drawn for a screen; `down` lists fallen ones, starting at 0. */
-export type ClusterSpec = { trafficRps: number; capacityRps: number; servers: number; down?: number[] };
+export type ClusterSpec = { trafficRps: number; capacityRps: number; servers: number; down?: number[]; view?: 'entry' | 'turns' | 'health' };
 
 export type LessonBody = {
   problem: string;
