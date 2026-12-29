@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { intensity, toWeeks } from '@/engine/activity';
 import { sampleActivity } from '@/features/profile/sample';
-import { Card } from '@/ui/Card';
 import { colors, spacing, text } from '@/ui/theme';
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -28,7 +27,7 @@ export function ActivityGrid() {
   const total = lessons.reduce((sum, count) => sum + count, 0);
 
   return (
-    <Card>
+    <View style={styles.activity}>
       <Text style={text.label}>CONTRIBUCIONES DE ESTUDIO</Text>
       <Text style={text.heading}>
         {total} lecciones en {weeks.length} semanas
@@ -56,11 +55,12 @@ export function ActivityGrid() {
           ))}
         </View>
       </View>
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  activity: { gap: spacing.sm },
   grid: { flexDirection: 'row', gap: 3, marginTop: spacing.sm },
   week: { gap: 3 },
   cell: { width: 11, height: 11, borderRadius: 2 },
