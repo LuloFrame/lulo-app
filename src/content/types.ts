@@ -1,5 +1,32 @@
-export type Lesson = {
-  id: string;
-  title: string;
-  summary: string;
+// The format is explained in docs/lesson-format.md and enforced by validate.ts.
+export type Question = {
+  prompt: string;
+  options: string[];
+  /** Index of the right option. */
+  answer: number;
+  why: string;
 };
+
+export type Simulator = {
+  task: string;
+  trafficRps: number;
+  servers: number;
+  capacityRps: number;
+};
+
+export type LessonBody = {
+  problem: string;
+  analogy: string;
+  guess: Question;
+  how: string[];
+  simulator: Simulator;
+  tradeoff: string;
+  questions: Question[];
+  bridge: string;
+  deepDive?: { cards: string[]; interview: string };
+};
+
+export type Lesson = { id: string; title: string; summary: string } & (
+  | { status: 'draft' }
+  | ({ status: 'ready' } & LessonBody)
+);

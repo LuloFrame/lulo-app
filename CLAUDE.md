@@ -12,7 +12,7 @@
 
 - Components in `PascalCase.tsx` (`LessonView.tsx`).
 - Other modules in lowercase (`load.ts`); tests next to the code (`load.test.ts`).
-- Lessons in `src/content/lessons/` as `kebab-case.json`, named after their `id`.
+- Lessons in `src/content/courses/<course>/` as `kebab-case.json`, named after their `id`. Format: `docs/lesson-format.md`.
 
 ## Code
 
