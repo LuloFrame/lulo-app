@@ -15,23 +15,28 @@ export type Simulator = {
 };
 
 /** Servers drawn for a screen; `down` lists fallen ones, starting at 0. */
-export type ClusterSpec = { trafficRps: number; capacityRps: number; servers: number; down?: number[]; view?: 'entry' | 'turns' | 'health' };
+export type ClusterSpec = {
+  trafficRps: number;
+  capacityRps: number;
+  servers: number;
+  down?: number[];
+  view?: 'entry' | 'turns' | 'health';
+};
 
-export type LessonBody = {
-  problem: string;
-  analogy: string;
-  guess: Question;
-  how: string[];
-  simulator: Simulator;
-  tradeoff: string;
-  questions: Question[];
-  bridge: string;
-  /** Optional drawings for the problem screen and the three `how` cards. */
-  diagrams?: { problem: ClusterSpec; how: ClusterSpec[] };
+export type Screen =
+  | { type: 'text'; role: 'problem' | 'analogy' | 'how' | 'tradeoff' | 'bridge'; body: string; drawing?: ClusterSpec }
+  | { type: 'guess' | 'decide'; question: Question }
+  | { type: 'simulator'; scenario: Simulator };
+
+export type SectionBody = {
+  screens: Screen[];
   deepDive?: { cards: string[]; interview: string };
 };
 
-export type Lesson = { id: string; title: string; summary: string } & (
+/** One section of a topic: 3 to 4 minutes about one idea. */
+export type Section = { id: string; title: string; summary: string } & (
   | { status: 'draft' }
-  | ({ status: 'ready' } & LessonBody)
+  | ({ status: 'ready' } & SectionBody)
 );
+
+export type Topic = { id: string; title: string; summary: string; sections: string[] };

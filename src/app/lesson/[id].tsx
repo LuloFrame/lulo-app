@@ -1,25 +1,27 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Text } from 'react-native';
 
-import { lessons } from '@/content';
+import { sections } from '@/content';
 import { LessonPlayer } from '@/features/lessons/LessonPlayer';
-import { LessonView } from '@/features/lessons/LessonView';
 import { Simulator } from '@/features/simulator/Simulator';
+import { spacing, text } from '@/ui/theme';
 
 export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const lesson = lessons.find((item) => item.id === id);
+  const section = sections.find((item) => item.id === id);
+
+  if (section?.status !== 'ready') {
+    return <Text style={[text.body, { padding: spacing.md }]}>Esta sección aún no está lista.</Text>;
+  }
+
   return (
     <>
-      <Stack.Screen options={{ title: lesson?.title ?? 'Lección', headerShown: lesson?.status !== 'ready' }} />
-      {lesson?.status === 'ready' ? (
-        <LessonPlayer
-          lesson={lesson}
-          renderSimulator={(scenario) => <Simulator scenario={scenario} />}
-          onDone={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        />
-      ) : (
-        <LessonView id={id} />
-      )}
+      <Stack.Screen options={{ headerShown: false }} />
+      <LessonPlayer
+        lesson={section}
+        renderSimulator={(scenario) => <Simulator scenario={scenario} />}
+        onDone={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      />
     </>
   );
 }

@@ -1,8 +1,24 @@
 {
   "id": "fundamentals",
   "title": "Fundamentos",
-  "lessons": [
-    "load-balancer",
-    "high-availability"
+  "topics": [
+    {
+      "id": "load-balancer",
+      "title": "Load balancer",
+      "summary": "Cómo repartir el tráfico entre varios servidores.",
+      "sections": [
+        "load-balancer-problem",
+        "load-balancer-routing",
+        "load-balancer-failures",
+        "load-balancer-sessions",
+        "load-balancer-diagrams"
+      ]
+    },
+    {
+      "id": "availability",
+      "title": "Alta disponibilidad",
+      "summary": "Qué pasa cuando se cae el propio balanceador.",
+      "sections": []
+    }
   ]
 }

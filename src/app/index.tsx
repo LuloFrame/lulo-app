@@ -2,8 +2,8 @@ import { Link, router, Stack } from 'expo-router';
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { lessons } from '@/content';
-import { LessonList } from '@/features/lessons/LessonList';
+import { sections } from '@/content';
+import { TopicList } from '@/features/lessons/TopicList';
 import { MasteryCard } from '@/features/profile/MasteryCard';
 import { ProfileHeader } from '@/features/profile/ProfileHeader';
 import { StreakCard } from '@/features/profile/StreakCard';
@@ -15,9 +15,9 @@ export default function HomeScreen() {
       <Stack.Screen options={{ title: 'Lulo', headerShown: false }} />
       <ScrollView contentContainerStyle={styles.content}>
         <ProfileHeader />
-        <StreakCard onPressToday={() => router.push(`/lesson/${lessons[0].id}`)} />
+        <StreakCard onPressToday={() => router.push(`/lesson/${sections[0].id}`)} />
         <MasteryCard />
-        <LessonList />
+        <TopicList />
         {__DEV__ && (
           <Link href="/diagrams" style={{ ...text.label, color: colors.accent }}>
             VER DIAGRAMAS

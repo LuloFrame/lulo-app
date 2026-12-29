@@ -1,0 +1,87 @@
+{
+  "id": "load-balancer-problem",
+  "status": "ready",
+  "title": "El problema",
+  "summary": "Por qué un servidor no basta.",
+  "screens": [
+    {
+      "type": "text",
+      "role": "problem",
+      "body": "Tu app se volvió popular. Tu servidor atiende 100 peticiones por segundo y están llegando 300. La gente ve la pantalla cargando y se va.",
+      "drawing": {
+        "trafficRps": 300,
+        "capacityRps": 100,
+        "servers": 1
+      }
+    },
+    {
+      "type": "text",
+      "role": "analogy",
+      "body": "Piensa en un banco con una sola caja y la fila hasta la calle. Abres dos cajas más y pones a alguien en la entrada que manda a cada persona a una caja libre."
+    },
+    {
+      "type": "guess",
+      "question": {
+        "prompt": "Ya compraste dos servidores más. ¿Cómo sabe cada usuario a cuál ir?",
+        "options": [
+          "Cada usuario elige el servidor que quiera",
+          "Alguien en el medio reparte las peticiones",
+          "Todos van al primero y los otros esperan"
+        ],
+        "answer": 1,
+        "why": "El usuario no sabe cuál está libre. Un intermediario sí puede saberlo: ese es el load balancer."
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "El load balancer es la puerta de entrada: recibe todo y decide quién atiende.",
+      "drawing": {
+        "trafficRps": 180,
+        "capacityRps": 100,
+        "servers": 3,
+        "view": "entry"
+      }
+    },
+    {
+      "type": "simulator",
+      "scenario": {
+        "task": "300 peticiones y un servidor. Agrega más y luego apaga uno.",
+        "trafficRps": 300,
+        "servers": 1,
+        "capacityRps": 100
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Tienes un solo servidor y le compras uno más potente. ¿Qué sigue pasando?",
+        "options": [
+          "Si se apaga, toda la app se cae",
+          "Ya nunca se va a saturar",
+          "Los usuarios deben elegir servidor"
+        ],
+        "answer": 0,
+        "why": "Un servidor más grande aguanta más, pero sigue siendo uno solo. Varios servidores sí se cubren entre ellos."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Llegan 300 peticiones por segundo y cada servidor aguanta 100. ¿Cuántos pones para aguantar la caída de uno?",
+        "options": [
+          "Dos",
+          "Tres",
+          "Cuatro"
+        ],
+        "answer": 2,
+        "why": "Con tres quedas justo: si cae uno, los dos restantes no alcanzan. El cuarto es el de sobra."
+      }
+    },
+    {
+      "type": "text",
+      "role": "bridge",
+      "body": "Ya tienes varios servidores. Ahora falta decidir a cuál va cada petición."
+    }
+  ]
+}

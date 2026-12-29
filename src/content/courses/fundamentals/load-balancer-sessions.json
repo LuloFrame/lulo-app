@@ -1,0 +1,6 @@
+{
+  "id": "load-balancer-sessions",
+  "status": "draft",
+  "title": "Sesiones y costo",
+  "summary": "Dónde guardar la sesión y cuándo no usarlo."
+}

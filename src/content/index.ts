@@ -1,6 +1,12 @@
-import highAvailability from './courses/fundamentals/high-availability.json';
-import loadBalancer from './courses/fundamentals/load-balancer.json';
-import type { Lesson } from './types';
+import course from './courses/fundamentals/course.json';
+import diagrams from './courses/fundamentals/load-balancer-diagrams.json';
+import failures from './courses/fundamentals/load-balancer-failures.json';
+import problem from './courses/fundamentals/load-balancer-problem.json';
+import routing from './courses/fundamentals/load-balancer-routing.json';
+import sessions from './courses/fundamentals/load-balancer-sessions.json';
+import type { Section, Topic } from './types';
+
+export const topics: Topic[] = course.topics;
 
 // The cast is safe because validate.test.ts checks every file.
-export const lessons = [loadBalancer, highAvailability] as Lesson[];
+export const sections = [problem, routing, failures, sessions, diagrams] as Section[];

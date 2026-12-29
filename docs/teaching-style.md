@@ -4,7 +4,9 @@ How lessons explain a topic. Lessons are written in Spanish.
 
 The explanation follows NeetCode and Devmaxx (one story, problem first). The practice follows Duolingo (short screens, immediate feedback, streak).
 
-## Shape of a lesson (5 to 7 minutes, one idea, one screen at a time)
+## Shape of a section (3 to 4 minutes, one idea, one screen at a time)
+
+Not every section uses every part. It always opens with the problem, ends with the bridge and has two questions.
 
 | Order | Part      | What it does                                             | Step   |
 |-------|-----------|----------------------------------------------------------|--------|
