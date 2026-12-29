@@ -4,6 +4,7 @@ export const sampleProfile = {
   handle: '@adatorres',
   role: 'Desarrolladora backend',
   level: 3,
+  coursesCompleted: 6,
   streakDays: 42,
   bestStreakDays: 58,
   /** Monday to Sunday: whether a lesson was completed. */

@@ -3,6 +3,7 @@ export const colors = {
   bg: '#1a1b26',
   surface: '#24283b',
   raised: '#292e42',
+  paper: '#3b4261',
   ink: '#c0caf5',
   muted: '#9aa5ce',
   accent: '#7aa2f7',
