@@ -52,7 +52,7 @@ export function Simulator({ scenario }: { scenario: Scenario }) {
 }
 
 const styles = StyleSheet.create({
-  simulator: { gap: spacing.md },
+  simulator: { gap: spacing.sm, width: '100%', maxWidth: 310, alignSelf: 'center' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   toggle: { flexGrow: 1 },
 });

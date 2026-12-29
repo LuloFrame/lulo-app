@@ -14,8 +14,8 @@ import type { Diagram as Spec, DiagramNode, NodeKind, Status } from '@/engine/di
 import { colors, fonts } from '@/ui/theme';
 
 const WIDTH = 360;
-const NODE_HEIGHT = 84;
-const ROW_GAP = 46;
+const NODE_HEIGHT = 70;
+const ROW_GAP = 32;
 const GAP = 8;
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -36,6 +36,24 @@ function Packet({ curve, phase, clock, color }: { curve: Curve; phase: number; c
     };
   });
   return <AnimatedCircle r={3.5} fill={color} animatedProps={animatedProps} />;
+}
+
+/** The one request of a round robin: visible only during its link's turn. */
+function TurnPacket({ curve, turn, clock, color }: { curve: Curve; turn: { index: number; of: number }; clock: SharedValue<number>; color: string }) {
+  const animatedProps = useAnimatedProps(() => {
+    const { x1, y1, x2, y2 } = curve;
+    const bend = (y2 - y1) / 2;
+    const step = clock.value * turn.of - turn.index;
+    const active = step >= 0 && step < 1;
+    const t = active ? step : 0;
+    const u = 1 - t;
+    return {
+      cx: (u * u * u + 3 * u * u * t) * x1 + (3 * u * t * t + t * t * t) * x2,
+      cy: u * u * u * y1 + 3 * u * u * t * (y1 + bend) + 3 * u * t * t * (y2 - bend) + t * t * t * y2,
+      opacity: active ? 1 : 0,
+    };
+  });
+  return <AnimatedCircle r={6} fill={color} animatedProps={animatedProps} />;
 }
 
 function LoadBar({ x, y, width, color }: { x: number; y: number; width: number; color: string }) {
@@ -122,21 +140,21 @@ function Node({ node }: { node: Box }) {
         strokeWidth={node.status && node.status !== 'ok' ? 2 : 1}
         strokeDasharray={node.status === 'down' ? '5 4' : undefined}
       />
-      <G x={middle - 12} y={node.y + 9}>
+      <G x={middle - 12} y={node.y + 7}>
         <Icon kind={node.kind} color={color} />
       </G>
-      <SvgText x={middle} y={node.y + 49} fill={colors.ink} fontSize={11.5} fontFamily={fonts.semibold} textAnchor="middle">
+      <SvgText x={middle} y={node.y + 43} fill={colors.ink} fontSize={11.5} fontFamily={fonts.semibold} textAnchor="middle">
         {node.label}
       </SvgText>
       {node.detail && (
-        <SvgText x={middle} y={node.y + 64} fill={node.status ? color : colors.muted} fontSize={10} fontFamily={fonts.mono} textAnchor="middle">
+        <SvgText x={middle} y={node.y + 56} fill={node.status ? color : colors.muted} fontSize={10} fontFamily={fonts.mono} textAnchor="middle">
           {node.detail}
         </SvgText>
       )}
       {node.load !== undefined && (
         <>
-          <Rect x={node.x + 10} y={node.y + 72} width={node.width - 20} height={4} rx={2} fill={colors.raised} />
-          <LoadBar x={node.x + 10} y={node.y + 72} width={(node.width - 20) * Math.min(node.load, 1)} color={color} />
+          <Rect x={node.x + 10} y={node.y + 61} width={node.width - 20} height={4} rx={2} fill={colors.raised} />
+          <LoadBar x={node.x + 10} y={node.y + 61} width={(node.width - 20) * Math.min(node.load, 1)} color={color} />
         </>
       )}
     </G>
@@ -148,9 +166,12 @@ export function Diagram({ diagram, description }: { diagram: Spec; description: 
   const byId = new Map(boxes.map((box) => [box.id, box]));
   const height = diagram.layers.length * (NODE_HEIGHT + ROW_GAP) - ROW_GAP + 8;
   const clock = useSharedValue(0);
+  const turns = diagram.links.find((link) => link.turn)?.turn?.of;
+  const duration = turns ? turns * 900 : 1600;
   useEffect(() => {
-    clock.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.linear }), -1);
-  }, [clock]);
+    clock.value = 0;
+    clock.value = withRepeat(withTiming(1, { duration, easing: Easing.linear }), -1);
+  }, [clock, duration]);
 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={description} style={{ width: '100%', aspectRatio: WIDTH / height }}>
@@ -186,7 +207,8 @@ export function Diagram({ diagram, description }: { diagram: Spec; description: 
                 fill="none"
               />
               <Path d={`M${x2 - 5} ${y2 - 8}L${x2} ${y2 - 1}L${x2 + 5} ${y2 - 8}Z`} fill={color} />
-              {to.status !== 'down' &&
+              {link.turn && <TurnPacket curve={{ x1, y1, x2, y2: y2 - 5 }} turn={link.turn} clock={clock} color={color} />}
+              {!turns && to.status !== 'down' &&
                 (to.status === 'busy' ? [0, 0.25, 0.5, 0.75] : [0, 0.5]).map((phase) => (
                   <Packet key={phase} curve={{ x1, y1, x2, y2: y2 - 5 }} phase={phase} clock={clock} color={color} />
                 ))}
