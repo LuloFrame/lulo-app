@@ -1,0 +1,5 @@
+{
+  "id": "load-balancer",
+  "title": "Load balancer",
+  "summary": "Qué pasa cuando cae un servidor y cómo se reparte el tráfico."
+}
