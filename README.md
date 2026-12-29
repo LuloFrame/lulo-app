@@ -1,17 +1,51 @@
 # lulo-app
 
-App móvil para aprender system design: ver, romper, decidir, repasar.
+Mobile app to learn system design in short lessons. Each lesson follows one loop:
+
+**Watch** (reel) → **Break** (simulator) → **Decide** (challenge) → **Review**
+
+## Stack
+
+- Expo (SDK 58), React Native, TypeScript and Expo Router.
+- Lessons in JSON, versioned in the repo.
+- Simulation engine in pure TypeScript.
+- No backend at first.
+
+## Getting started
+
+Requires Node 22.18 or later.
 
 ```
 npm install
-git config core.hooksPath .githooks
-npm start          # abrir con Expo
-npm test           # motor de simulación
+git config core.hooksPath .githooks   # once per clone
+npm start                             # open with Expo
+npm test                              # simulation engine
 npm run typecheck
 ```
 
-Carpetas y reglas: [docs/arquitectura.md](docs/arquitectura.md).
+## Folders
 
-## Git
+```
+src/
+  app/         screens and navigation
+  features/    one folder per capability
+  engine/      simulation, no React or Expo
+  content/     lessons and their types
+  ui/          shared components and theme
+  lib/         storage and integrations
+assets/        icons, fonts, videos
+docs/          architecture and decisions
+```
 
-Sin push directo a `main`. Ramas `feat/`, `fix/`, `chore/`, `docs/` y PR.
+Dependency rules and decisions: [docs/architecture.md](docs/architecture.md).
+Code and Git conventions: [CLAUDE.md](CLAUDE.md).
+
+## Roadmap
+
+1. Project foundation.
+2. Lesson format and first complete lesson: load balancer.
+3. Web build and Android APK for free testing.
+4. Caching and database replicas.
+5. Review, streak and profile.
+
+Accounts, leagues and payments are out of the MVP. App Store release waits for an Apple developer account.

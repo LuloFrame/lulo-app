@@ -1,3 +1,3 @@
 # challenges
 
-Retos con restricciones (paso Decidir).
+Challenges with constraints (Decide step).
