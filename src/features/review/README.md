@@ -1,3 +1,3 @@
 # review
 
-Repaso espaciado (paso Repasar).
+Spaced review (Review step).

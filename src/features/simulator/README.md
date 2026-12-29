@@ -1,3 +1,3 @@
 # simulator
 
-Diagrama tocable: subir tráfico, apagar nodos, ver latencia. Dibuja lo que calcula src/engine.
+Tappable diagram: raise traffic, shut down nodes, see latency. Draws what src/engine calculates.
