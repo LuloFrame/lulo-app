@@ -56,5 +56,32 @@
       "Un balanceador de capa 4 reparte por dirección y puerto. Uno de capa 7 lee la petición HTTP y puede decidir según la ruta, por ejemplo /videos."
     ],
     "interview": "¿Cómo evitarías que el balanceador sea un punto único de fallo?"
+  },
+  "diagrams": {
+    "problem": {
+      "trafficRps": 300,
+      "capacityRps": 100,
+      "servers": 1
+    },
+    "how": [
+      {
+        "trafficRps": 270,
+        "capacityRps": 100,
+        "servers": 3
+      },
+      {
+        "trafficRps": 270,
+        "capacityRps": 100,
+        "servers": 3
+      },
+      {
+        "trafficRps": 270,
+        "capacityRps": 100,
+        "servers": 3,
+        "down": [
+          2
+        ]
+      }
+    ]
   }
 }

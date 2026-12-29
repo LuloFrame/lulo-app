@@ -22,6 +22,7 @@ With `status: "ready"` it also needs:
 | `tradeoff`  | Trade-off   | text                                                 |
 | `questions` | Questions   | exactly 2 questions                                  |
 | `bridge`    | Bridge      | text                                                 |
+| `diagrams`  | drawings    | optional: `problem` and 3 `how` entries with `trafficRps`, `capacityRps`, `servers` and `down` |
 | `deepDive`  | "A fondo"   | optional: 1 to 4 `cards` and an `interview` question |
 
 A question is `prompt`, 2 to 4 `options`, `answer` (index, starting at 0) and `why`.

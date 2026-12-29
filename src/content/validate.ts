@@ -50,6 +50,16 @@ export function validateLesson(lesson: unknown): string[] {
     }
   }
 
+  if (lesson.diagrams !== undefined) {
+    const diagrams = isObject(lesson.diagrams) ? lesson.diagrams : {};
+    const drawing = (value: unknown, path: string) => {
+      const ok = isObject(value) && ['trafficRps', 'capacityRps', 'servers'].every((key) => (value[key] as number) > 0);
+      if (!ok) errors.push(`${path}: needs trafficRps, capacityRps and servers above 0`);
+    };
+    drawing(diagrams.problem, 'diagrams.problem');
+    list(diagrams.how, 'diagrams.how', 3, 3).forEach((item, i) => drawing(item, `diagrams.how[${i}]`));
+  }
+
   if (lesson.deepDive !== undefined) {
     const deep = isObject(lesson.deepDive) ? lesson.deepDive : {};
     list(deep.cards, 'deepDive.cards', 1, 4).forEach((card, i) => text(card, `deepDive.cards[${i}]`));
