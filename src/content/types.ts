@@ -14,6 +14,9 @@ export type Simulator = {
   capacityRps: number;
 };
 
+/** Servers drawn for a screen; `down` lists fallen ones, starting at 0. */
+export type ClusterSpec = { trafficRps: number; capacityRps: number; servers: number; down?: number[] };
+
 export type LessonBody = {
   problem: string;
   analogy: string;
@@ -23,6 +26,8 @@ export type LessonBody = {
   tradeoff: string;
   questions: Question[];
   bridge: string;
+  /** Optional drawings for the problem screen and the three `how` cards. */
+  diagrams?: { problem: ClusterSpec; how: ClusterSpec[] };
   deepDive?: { cards: string[]; interview: string };
 };
 
