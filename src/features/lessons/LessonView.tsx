@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { lessons } from '@/content';
-import { colors, spacing } from '@/ui/theme';
+import { spacing, text } from '@/ui/theme';
 
 export function LessonView({ id }: { id: string }) {
   const lesson = lessons.find((item) => item.id === id);
@@ -15,6 +15,6 @@ export function LessonView({ id }: { id: string }) {
 
 const styles = StyleSheet.create({
   screen: { padding: spacing.md, gap: spacing.sm },
-  title: { color: colors.ink, fontSize: 24, fontWeight: '700' },
-  body: { color: colors.muted, fontSize: 16 },
+  title: text.title,
+  body: text.body,
 });
