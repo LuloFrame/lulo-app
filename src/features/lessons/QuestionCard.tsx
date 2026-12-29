@@ -48,7 +48,7 @@ export function QuestionCard({ question, chosen, onChoose }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.md },
+  card: { gap: spacing.md, width: '100%', maxWidth: 600, alignSelf: 'center' },
   pressed: { transform: [{ scale: 0.98 }] },
   feedback: { padding: spacing.md, gap: spacing.sm, borderRadius: 14, borderLeftWidth: 3, backgroundColor: colors.surface },
   option: { padding: spacing.md, borderRadius: 18, borderWidth: 1, borderColor: colors.raised, backgroundColor: colors.surface },

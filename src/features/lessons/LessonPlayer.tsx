@@ -13,6 +13,7 @@ import { Button } from '@/ui/Button';
 import { Diagram } from '@/ui/Diagram';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { colors, radius, spacing, text } from '@/ui/theme';
+import { useWide, WIDE_WIDTH } from '@/ui/useWide';
 
 type Props = {
   lesson: SectionBody;
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export function LessonPlayer({ lesson, renderSimulator, onDone }: Props) {
+  const wide = useWide();
   const steps = toSteps(lesson);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
@@ -32,7 +34,7 @@ export function LessonPlayer({ lesson, renderSimulator, onDone }: Props) {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <View style={[styles.column, styles.header]}>
+      <View style={[styles.column, wide && styles.wideColumn, styles.header]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Salir de la lección" onPress={onDone} hitSlop={12}>
           <Text style={styles.close}>✕</Text>
         </Pressable>
@@ -51,17 +53,26 @@ export function LessonPlayer({ lesson, renderSimulator, onDone }: Props) {
 
       {/* The key replays the entrance and resets scroll and simulator on each step. */}
       <Animated.View key={index} entering={SlideInRight.springify().damping(22).stiffness(220)} style={styles.page}>
-        <ScrollView style={styles.scroll} contentContainerStyle={[styles.column, styles.content]}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={[styles.column, wide && styles.wideColumn, styles.content]}
+        >
           {step.kind === 'text' && (
-            <>
-              {step.glyph && <Glyph name={step.glyph} />}
-              <Headline body={step.body} />
+            // Side by side on a computer when there is a drawing to show.
+            <View style={[styles.textStep, wide && step.drawing && styles.split]}>
+              <View style={[styles.words, wide && step.drawing && styles.half]}>
+                {step.glyph && <Glyph name={step.glyph} />}
+                <Headline body={step.body} />
+              </View>
               {step.drawing && (
-                <Animated.View entering={FadeInDown.delay(360).duration(600)} style={styles.panel}>
+                <Animated.View
+                  entering={FadeInDown.delay(360).duration(600)}
+                  style={[styles.panel, wide && styles.widePanel]}
+                >
                   <Diagram diagram={cluster(step.drawing)} description={step.body} />
                 </Animated.View>
               )}
-            </>
+            </View>
           )}
           {step.kind === 'question' && (
             <QuestionCard
@@ -81,7 +92,7 @@ export function LessonPlayer({ lesson, renderSimulator, onDone }: Props) {
       </Animated.View>
 
       {!waiting && (
-        <Animated.View entering={FadeInDown.duration(300)} style={[styles.column, styles.footer]}>
+        <Animated.View entering={FadeInDown.duration(300)} style={[styles.column, wide && styles.wideColumn, styles.footer]}>
           {index > 0 && !last && <Button label="Atrás" variant="secondary" onPress={() => setIndex(index - 1)} />}
           <View style={styles.next}>
             <Button label={last ? 'Terminar' : 'Continuar'} onPress={last ? onDone : () => setIndex(index + 1)} />
@@ -95,6 +106,12 @@ export function LessonPlayer({ lesson, renderSimulator, onDone }: Props) {
 const styles = StyleSheet.create({
   screen: { flex: 1, overflow: 'hidden' },
   column: { width: '100%', maxWidth: 430, alignSelf: 'center', paddingHorizontal: spacing.lg },
+  wideColumn: { maxWidth: WIDE_WIDTH },
+  textStep: { gap: spacing.md },
+  split: { flexDirection: 'row', alignItems: 'center', gap: 48 },
+  words: { gap: spacing.md },
+  half: { flex: 1 },
+  widePanel: { flex: 1, maxWidth: 440, padding: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.md },
   close: { color: colors.muted, fontSize: 18 },
   progress: { flex: 1 },

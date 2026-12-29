@@ -6,10 +6,12 @@ import { cluster } from '@/engine/diagram';
 import { Button } from '@/ui/Button';
 import { Diagram } from '@/ui/Diagram';
 import { colors, spacing, text } from '@/ui/theme';
+import { useWide } from '@/ui/useWide';
 
 const MAX_SERVERS = 4;
 
 export function Simulator({ scenario }: { scenario: Scenario }) {
+  const wide = useWide();
   const { task, trafficRps, capacityRps } = scenario;
   const [servers, setServers] = useState(scenario.servers);
   const [down, setDown] = useState<number[]>([]);
@@ -29,23 +31,27 @@ export function Simulator({ scenario }: { scenario: Scenario }) {
     setDown((current) => (current.includes(index) ? current.filter((i) => i !== index) : [...current, index]));
 
   return (
-    <View style={styles.simulator}>
-      <Text style={text.body}>{task}</Text>
-      <Diagram diagram={cluster({ trafficRps, capacityRps, servers, down })} description={message} />
-      <Text accessibilityLiveRegion="polite" style={[text.heading, { color }]}>
-        {message}
-      </Text>
-      {servers < MAX_SERVERS && <Button label="Agregar servidor" onPress={() => setServers(servers + 1)} />}
-      <View style={styles.row}>
-        {Array.from({ length: servers }, (_, i) => (
-          <View key={i} style={styles.toggle}>
-            <Button
-              variant="secondary"
-              label={`${down.includes(i) ? 'Encender' : 'Apagar'} ${i + 1}`}
-              onPress={() => toggle(i)}
-            />
-          </View>
-        ))}
+    <View style={[styles.simulator, wide && styles.wide]}>
+      <View style={[styles.stage, wide && styles.half]}>
+        <Diagram diagram={cluster({ trafficRps, capacityRps, servers, down })} description={message} />
+      </View>
+      <View style={[styles.controls, wide && styles.half]}>
+        <Text style={text.body}>{task}</Text>
+        <Text accessibilityLiveRegion="polite" style={[text.heading, { color }]}>
+          {message}
+        </Text>
+        {servers < MAX_SERVERS && <Button label="Agregar servidor" onPress={() => setServers(servers + 1)} />}
+        <View style={styles.row}>
+          {Array.from({ length: servers }, (_, i) => (
+            <View key={i} style={styles.toggle}>
+              <Button
+                variant="secondary"
+                label={`${down.includes(i) ? 'Encender' : 'Apagar'} ${i + 1}`}
+                onPress={() => toggle(i)}
+              />
+            </View>
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -53,6 +59,10 @@ export function Simulator({ scenario }: { scenario: Scenario }) {
 
 const styles = StyleSheet.create({
   simulator: { gap: spacing.sm, width: '100%', maxWidth: 310, alignSelf: 'center' },
+  wide: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 48 },
+  stage: { width: '100%' },
+  controls: { gap: spacing.sm },
+  half: { flex: 1, maxWidth: 440 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   toggle: { flexGrow: 1 },
 });
