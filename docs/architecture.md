@@ -5,14 +5,27 @@
 ```
 src/
   app/         Screens and navigation (Expo Router). Wiring only, no logic.
-  features/    One folder per capability: lessons, simulator, challenges, review.
-  engine/      Simulation in pure TypeScript. No React or Expo.
+  features/    One folder per capability.
+  engine/      Pure TypeScript calculations: simulation, streak, XP. No React or Expo.
   content/     Lessons in JSON and their types.
   ui/          Shared components and theme.
   lib/         Storage and external integrations.
 assets/        Icons, fonts, videos.
 docs/          Decisions.
+scripts/       Repository tooling.
 ```
+
+Features, each created when it has code:
+
+| Feature      | Holds                                  |
+|--------------|----------------------------------------|
+| `profile`    | header, streak, stamp, activity grid   |
+| `lessons`    | list, lesson view, course progress     |
+| `simulator`  | Break step: tappable diagram           |
+| `challenges` | Decide step                            |
+| `review`     | Review step: spaced repetition         |
+
+Inside a feature, files stay flat. Add `components/` or `hooks/` only past about six files. No `index.ts` barrels.
 
 ## Allowed dependencies
 
@@ -23,6 +36,7 @@ app -> features -> engine, content, ui, lib
 - `engine` and `content` import nothing from the other folders.
 - A feature does not import from another one. Shared code moves down to `ui`, `lib` or `engine`.
 - Inside `engine`, relative imports keep the `.ts` extension so `node --test` can resolve them.
+- `npm run lint` enforces these rules, and CI runs it.
 
 ## A level
 

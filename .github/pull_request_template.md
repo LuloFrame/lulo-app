@@ -13,5 +13,5 @@
 ## Checklist
 
 - [ ] One change only
-- [ ] `npm run typecheck` and `npm test` pass
+- [ ] `npm run typecheck`, `npm run lint` and `npm test` pass
 - [ ] Docs updated if behavior or rules changed

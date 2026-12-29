@@ -1,4 +1,4 @@
-import highAvailability from './lessons/alta-disponibilidad.json';
+import highAvailability from './lessons/high-availability.json';
 import loadBalancer from './lessons/load-balancer.json';
 import type { Lesson } from './types';
 

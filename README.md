@@ -21,6 +21,7 @@ git config core.hooksPath .githooks   # once per clone
 npm start                             # open with Expo
 npm test                              # simulation engine
 npm run typecheck
+npm run lint                          # includes folder boundaries
 ```
 
 ## Folders
