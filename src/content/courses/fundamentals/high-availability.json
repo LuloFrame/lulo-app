@@ -1,5 +1,6 @@
 {
   "id": "high-availability",
+  "status": "draft",
   "title": "Alta disponibilidad",
   "summary": "El load balancer también puede ser el punto único de fallo."
 }

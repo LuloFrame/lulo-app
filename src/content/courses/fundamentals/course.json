@@ -1,0 +1,8 @@
+{
+  "id": "fundamentals",
+  "title": "Fundamentos",
+  "lessons": [
+    "load-balancer",
+    "high-availability"
+  ]
+}

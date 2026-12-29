@@ -1,5 +1,6 @@
-import highAvailability from './lessons/high-availability.json';
-import loadBalancer from './lessons/load-balancer.json';
+import highAvailability from './courses/fundamentals/high-availability.json';
+import loadBalancer from './courses/fundamentals/load-balancer.json';
 import type { Lesson } from './types';
 
-export const lessons: Lesson[] = [loadBalancer, highAvailability];
+// The cast is safe because validate.test.ts checks every file.
+export const lessons = [loadBalancer, highAvailability] as Lesson[];
