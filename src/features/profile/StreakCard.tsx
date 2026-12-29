@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { sampleProfile } from '@/features/profile/sample';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { Sheet } from '@/ui/Sheet';
 import { colors, radius, spacing, text } from '@/ui/theme';
 
 const DAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -12,7 +12,6 @@ const DAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 export function StreakCard({ onPressToday }: { onPressToday: () => void }) {
   const { streakDays, bestStreakDays, week } = sampleProfile;
   const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
 
   return (
     <Card>
@@ -40,17 +39,12 @@ export function StreakCard({ onPressToday }: { onPressToday: () => void }) {
       </View>
       <Button label={`Completa 1 lección hoy para asegurar el día ${streakDays + 1}`} onPress={onPressToday} />
 
-      <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
-        <Pressable style={styles.backdrop} accessibilityLabel="Cerrar" onPress={close} />
-        <SafeAreaView edges={['bottom']} style={styles.sheet}>
-          <Text style={text.heading}>Registro de racha</Text>
-          <Text style={text.body}>
-            Racha actual: {streakDays} días. Mejor racha: {bestStreakDays} días.
-          </Text>
-          <Text style={text.body}>Cada día con al menos una lección completada mantiene tu racha.</Text>
-          <Button label="Cerrar" variant="secondary" onPress={close} />
-        </SafeAreaView>
-      </Modal>
+      <Sheet title="Registro de racha" visible={open} onClose={() => setOpen(false)}>
+        <Text style={text.body}>
+          Racha actual: {streakDays} días. Mejor racha: {bestStreakDays} días.
+        </Text>
+        <Text style={text.body}>Cada día con al menos una lección completada mantiene tu racha.</Text>
+      </Sheet>
     </Card>
   );
 }
@@ -63,12 +57,4 @@ const styles = StyleSheet.create({
   done: { backgroundColor: colors.good },
   pending: { borderWidth: 1, borderStyle: 'dashed', borderColor: colors.muted },
   check: { color: colors.onAccent, fontWeight: '700' },
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' },
-  sheet: {
-    padding: spacing.lg,
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.card,
-    borderTopRightRadius: radius.card,
-  },
 });
