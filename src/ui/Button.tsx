@@ -21,6 +21,6 @@ const styles = StyleSheet.create({
   button: { paddingVertical: 12, paddingHorizontal: spacing.lg, borderRadius: radius.pill, alignItems: 'center' },
   primary: { backgroundColor: colors.accent },
   secondary: { backgroundColor: colors.raised },
-  pressed: { opacity: 0.85 },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
   label: { fontFamily: fonts.medium, fontSize: 14, textAlign: 'center' },
 });
