@@ -19,6 +19,11 @@ export default function HomeScreen() {
         <MasteryCard />
         <LessonList />
         {__DEV__ && (
+          <Link href="/diagrams" style={{ ...text.label, color: colors.accent }}>
+            VER DIAGRAMAS
+          </Link>
+        )}
+        {__DEV__ && (
           <Link href="/design-system" style={{ ...text.label, color: colors.accent }}>
             VER SISTEMA DE DISEÑO
           </Link>

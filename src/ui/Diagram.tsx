@@ -1,0 +1,165 @@
+import { View } from 'react-native';
+import Svg, { Circle, Ellipse, G, Path, Rect, Text as SvgText } from 'react-native-svg';
+
+import type { Diagram as Spec, DiagramNode, NodeKind, Status } from '@/engine/diagram';
+import { colors, fonts } from '@/ui/theme';
+
+const WIDTH = 360;
+const NODE_HEIGHT = 84;
+const ROW_GAP = 46;
+const GAP = 8;
+
+const STATUS: Record<Status, string> = { ok: colors.good, busy: colors.warn, down: colors.bad };
+const KIND: Record<NodeKind, string> = {
+  users: colors.ink,
+  cdn: colors.mastery,
+  balancer: colors.accent,
+  server: colors.accent,
+  cache: colors.warn,
+  database: colors.mastery,
+  queue: colors.muted,
+};
+
+/** 24x24 line icons, one per kind of node. */
+function Icon({ kind, color }: { kind: NodeKind; color: string }) {
+  const line = { stroke: color, strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  switch (kind) {
+    case 'users':
+      return (
+        <G {...line}>
+          <Circle cx={9} cy={8} r={3.5} />
+          <Path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c1.8.9 3 2.9 3 5.5" />
+        </G>
+      );
+    case 'balancer':
+      return <Path {...line} d="M12 3v6M12 9L5 16M12 9l7 7M12 9v12M3 14v4h4M21 14v4h-4M10 19l2 2 2-2" />;
+    case 'server':
+      return (
+        <G {...line}>
+          <Rect x={4} y={3} width={16} height={7} rx={2} />
+          <Rect x={4} y={14} width={16} height={7} rx={2} />
+          <Path d="M8 6.5h.01M8 17.5h.01M12 6.5h5M12 17.5h5" />
+        </G>
+      );
+    case 'database':
+      return (
+        <G {...line}>
+          <Ellipse cx={12} cy={5.5} rx={8} ry={3} />
+          <Path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+        </G>
+      );
+    case 'cache':
+      return <Path {...line} d="M13 3L5 13.5h6L10 21l9-11h-6z" />;
+    case 'cdn':
+      return (
+        <G {...line}>
+          <Circle cx={12} cy={12} r={9} />
+          <Path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+        </G>
+      );
+    case 'queue':
+      return <Path {...line} d="M3 7h5v10H3zM10 7h5v10h-5zM17 7h4v10h-4z" />;
+  }
+}
+
+type Box = DiagramNode & { x: number; y: number; width: number };
+
+function layout({ layers }: Spec): Box[] {
+  return layers.flatMap((layer, row) => {
+    const width = Math.min(150, (WIDTH - GAP * (layer.length + 1)) / layer.length);
+    const left = (WIDTH - width * layer.length - GAP * (layer.length - 1)) / 2;
+    return layer.map((node, i) => ({ ...node, width, x: left + i * (width + GAP), y: 4 + row * (NODE_HEIGHT + ROW_GAP) }));
+  });
+}
+
+function Node({ node }: { node: Box }) {
+  const color = node.status ? STATUS[node.status] : KIND[node.kind];
+  const middle = node.x + node.width / 2;
+  return (
+    <G opacity={node.status === 'down' ? 0.65 : 1}>
+      <Rect
+        x={node.x}
+        y={node.y}
+        width={node.width}
+        height={NODE_HEIGHT}
+        rx={16}
+        fill={colors.surface}
+        stroke={color}
+        strokeWidth={node.status && node.status !== 'ok' ? 2 : 1}
+        strokeDasharray={node.status === 'down' ? '5 4' : undefined}
+      />
+      <G x={middle - 12} y={node.y + 9}>
+        <Icon kind={node.kind} color={color} />
+      </G>
+      <SvgText x={middle} y={node.y + 49} fill={colors.ink} fontSize={11.5} fontFamily={fonts.semibold} textAnchor="middle">
+        {node.label}
+      </SvgText>
+      {node.detail && (
+        <SvgText x={middle} y={node.y + 64} fill={node.status ? color : colors.muted} fontSize={10} fontFamily={fonts.mono} textAnchor="middle">
+          {node.detail}
+        </SvgText>
+      )}
+      {node.load !== undefined && (
+        <>
+          <Rect x={node.x + 10} y={node.y + 72} width={node.width - 20} height={4} rx={2} fill={colors.raised} />
+          <Rect x={node.x + 10} y={node.y + 72} width={(node.width - 20) * Math.min(node.load, 1)} height={4} rx={2} fill={color} />
+        </>
+      )}
+    </G>
+  );
+}
+
+export function Diagram({ diagram, description }: { diagram: Spec; description: string }) {
+  const boxes = layout(diagram);
+  const byId = new Map(boxes.map((box) => [box.id, box]));
+  const height = diagram.layers.length * (NODE_HEIGHT + ROW_GAP) - ROW_GAP + 8;
+
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={description} style={{ width: '100%', aspectRatio: WIDTH / height }}>
+      <Svg width="100%" height="100%" viewBox={`0 0 ${WIDTH} ${height}`}>
+        {diagram.links.map((link) => {
+          const from = byId.get(link.from);
+          const to = byId.get(link.to);
+          if (!from || !to) return null;
+          if (from.y === to.y) {
+            // Neighbors in the same row, such as replication between databases.
+            const y = from.y + NODE_HEIGHT / 2;
+            const start = from.x + from.width;
+            return (
+              <G key={`${link.from}-${link.to}`}>
+                <Path d={`M${start} ${y}L${to.x - 4} ${y}`} stroke={colors.muted} strokeWidth={1.8} />
+                <Path d={`M${to.x - 6} ${y - 4}L${to.x} ${y}L${to.x - 6} ${y + 4}Z`} fill={colors.muted} />
+              </G>
+            );
+          }
+          const x1 = from.x + from.width / 2;
+          const x2 = to.x + to.width / 2;
+          const y1 = from.y + NODE_HEIGHT;
+          const y2 = to.y;
+          const color = to.status ? STATUS[to.status] : colors.muted;
+          const bend = (y2 - y1) / 2;
+          return (
+            <G key={`${link.from}-${link.to}`} opacity={to.status === 'down' ? 0.45 : 1}>
+              <Path
+                d={`M${x1} ${y1} C${x1} ${y1 + bend} ${x2} ${y2 - bend} ${x2} ${y2 - 5}`}
+                stroke={color}
+                strokeWidth={1.8}
+                strokeDasharray={to.status === 'down' ? '4 5' : undefined}
+                fill="none"
+              />
+              <Path d={`M${x2 - 5} ${y2 - 8}L${x2} ${y2 - 1}L${x2 + 5} ${y2 - 8}Z`} fill={color} />
+              {link.label && (
+                <SvgText x={(x1 + x2) / 2 + 8} y={y1 + bend + 3} fill={colors.muted} fontSize={10} fontFamily={fonts.mono}>
+                  {link.label}
+                </SvgText>
+              )}
+            </G>
+          );
+        })}
+        {boxes.map((node) => (
+          <Node key={node.id} node={node} />
+        ))}
+      </Svg>
+    </View>
+  );
+}
