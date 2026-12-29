@@ -13,3 +13,19 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+  conventions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Check branch and commit names
+        env:
+          BRANCH: ${{ github.head_ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          sh scripts/check-conventions.sh branch "$BRANCH"
+          git log --format=%s "$BASE..HEAD" | while IFS= read -r subject; do
+            sh scripts/check-conventions.sh commit "$subject" || exit 1
+          done
