@@ -10,7 +10,7 @@ export default function LessonScreen() {
   const lesson = lessons.find((item) => item.id === id);
   return (
     <>
-      <Stack.Screen options={{ title: lesson?.title ?? 'Lección' }} />
+      <Stack.Screen options={{ title: lesson?.title ?? 'Lección', headerShown: lesson?.status !== 'ready' }} />
       {lesson?.status === 'ready' ? (
         <LessonPlayer
           lesson={lesson}

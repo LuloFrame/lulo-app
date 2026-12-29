@@ -1,4 +1,6 @@
+import { notificationAsync, NotificationFeedbackType } from 'expo-haptics';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import type { Question } from '@/content/types';
 import { colors, spacing, text } from '@/ui/theme';
@@ -13,23 +15,33 @@ export function QuestionCard({ question, chosen, onChoose }: Props) {
       {question.options.map((option, i) => {
         const mark = !answered ? null : i === question.answer ? colors.good : i === chosen ? colors.bad : null;
         return (
+          <Animated.View key={option} entering={FadeInDown.delay(150 + i * 90).duration(400)}>
           <Pressable
-            key={option}
             accessibilityRole="button"
             accessibilityState={{ selected: i === chosen, disabled: answered }}
             disabled={answered}
-            onPress={() => onChoose(i)}
-            style={[styles.option, mark && { borderColor: mark }]}
+            onPress={() => {
+              notificationAsync(i === question.answer ? NotificationFeedbackType.Success : NotificationFeedbackType.Error);
+              onChoose(i);
+            }}
+            style={({ pressed }) => [styles.option, mark && { borderColor: mark }, pressed && styles.pressed]}
           >
             <Text style={[text.body, { color: mark ?? colors.ink }]}>{option}</Text>
           </Pressable>
+          </Animated.View>
         );
       })}
       {answered && (
-        <Text accessibilityLiveRegion="polite" style={text.body}>
-          {chosen === question.answer ? 'Correcto. ' : 'No exactamente. '}
-          {question.why}
-        </Text>
+        <Animated.View
+          entering={FadeInDown.springify().damping(18)}
+          accessibilityLiveRegion="polite"
+          style={[styles.feedback, { borderLeftColor: chosen === question.answer ? colors.good : colors.warn }]}
+        >
+          <Text style={[text.heading, { color: chosen === question.answer ? colors.good : colors.warn }]}>
+            {chosen === question.answer ? 'Correcto' : 'No exactamente'}
+          </Text>
+          <Text style={text.body}>{question.why}</Text>
+        </Animated.View>
       )}
     </View>
   );
@@ -37,5 +49,7 @@ export function QuestionCard({ question, chosen, onChoose }: Props) {
 
 const styles = StyleSheet.create({
   card: { gap: spacing.md },
+  pressed: { transform: [{ scale: 0.98 }] },
+  feedback: { padding: spacing.md, gap: spacing.sm, borderRadius: 14, borderLeftWidth: 3, backgroundColor: colors.surface },
   option: { padding: spacing.md, borderRadius: 18, borderWidth: 1, borderColor: colors.raised, backgroundColor: colors.surface },
 });

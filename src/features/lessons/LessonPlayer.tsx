@@ -1,15 +1,18 @@
 import { type ReactNode, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, SlideInRight } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { LessonBody, Simulator } from '@/content/types';
 import { cluster } from '@/engine/diagram';
+import { Glyph } from '@/features/lessons/Glyph';
+import { Headline } from '@/features/lessons/Headline';
 import { QuestionCard } from '@/features/lessons/QuestionCard';
 import { toSteps } from '@/features/lessons/steps';
 import { Button } from '@/ui/Button';
 import { Diagram } from '@/ui/Diagram';
 import { ProgressBar } from '@/ui/ProgressBar';
-import { spacing, text } from '@/ui/theme';
+import { colors, radius, spacing, text } from '@/ui/theme';
 
 type Props = {
   lesson: LessonBody;
@@ -24,46 +27,79 @@ export function LessonPlayer({ lesson, renderSimulator, onDone }: Props) {
   const step = steps[index];
   const last = index === steps.length - 1;
   const waiting = step.kind === 'question' && answers[index] === undefined;
+  const right = steps.filter((item, i) => item.kind === 'question' && answers[i] === item.question.answer).length;
+  const total = steps.filter((item) => item.kind === 'question').length;
 
   return (
-    <SafeAreaView edges={['bottom']} style={styles.screen}>
-      <View style={styles.column}>
-        <ProgressBar value={(index + 1) / steps.length} />
+    <SafeAreaView style={styles.screen}>
+      <View style={[styles.column, styles.header]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Salir de la lección" onPress={onDone} hitSlop={12}>
+          <Text style={styles.close}>✕</Text>
+        </Pressable>
+        <View style={styles.progress}>
+          <ProgressBar value={(index + 1) / steps.length} />
+        </View>
+        <Text style={text.label}>
+          {index + 1}/{steps.length}
+        </Text>
       </View>
-      {/* The key resets the scroll position and the simulator on each step. */}
-      <ScrollView key={index} contentContainerStyle={[styles.column, styles.content]}>
-        <Text style={text.label}>{step.label}</Text>
-        {step.kind === 'text' && (
-          <>
-            <Text style={text.heading}>{step.body}</Text>
-            {step.drawing && <Diagram diagram={cluster(step.drawing)} description={step.body} />}
-          </>
-        )}
-        {step.kind === 'question' && (
-          <QuestionCard
-            question={step.question}
-            chosen={answers[index] ?? null}
-            onChoose={(choice) => setAnswers({ ...answers, [index]: choice })}
-          />
-        )}
-        {step.kind === 'simulator' && renderSimulator(step.scenario)}
-      </ScrollView>
+
+      {/* The key replays the entrance and resets scroll and simulator on each step. */}
+      <Animated.View key={index} entering={SlideInRight.springify().damping(22).stiffness(220)} style={styles.page}>
+        <ScrollView contentContainerStyle={[styles.column, styles.content]}>
+          <Animated.Text entering={FadeIn.duration(400)} style={[text.label, styles.label]}>
+            {step.label}
+          </Animated.Text>
+          {step.kind === 'text' && (
+            <>
+              {step.glyph && <Glyph name={step.glyph} />}
+              <Headline body={step.body} />
+              {step.drawing && (
+                <Animated.View entering={FadeInDown.delay(360).duration(600)} style={styles.panel}>
+                  <Diagram diagram={cluster(step.drawing)} description={step.body} />
+                </Animated.View>
+              )}
+            </>
+          )}
+          {step.kind === 'question' && (
+            <QuestionCard
+              question={step.question}
+              chosen={answers[index] ?? null}
+              onChoose={(choice) => setAnswers({ ...answers, [index]: choice })}
+            />
+          )}
+          {step.kind === 'simulator' && renderSimulator(step.scenario)}
+          {step.kind === 'done' && (
+            <>
+              <Glyph name="done" />
+              <Headline body={`Buen trabajo. Acertaste ${right} de ${total} preguntas.`} />
+            </>
+          )}
+        </ScrollView>
+      </Animated.View>
+
       {!waiting && (
-        <View style={[styles.column, styles.footer]}>
-          {index > 0 && <Button label="Atrás" variant="secondary" onPress={() => setIndex(index - 1)} />}
+        <Animated.View entering={FadeInDown.duration(300)} style={[styles.column, styles.footer]}>
+          {index > 0 && !last && <Button label="Atrás" variant="secondary" onPress={() => setIndex(index - 1)} />}
           <View style={styles.next}>
             <Button label={last ? 'Terminar' : 'Continuar'} onPress={last ? onDone : () => setIndex(index + 1)} />
           </View>
-        </View>
+        </Animated.View>
       )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, paddingTop: spacing.sm },
-  column: { width: '100%', maxWidth: 430, alignSelf: 'center', paddingHorizontal: spacing.md },
-  content: { paddingVertical: spacing.lg, gap: spacing.md },
+  screen: { flex: 1, overflow: 'hidden' },
+  column: { width: '100%', maxWidth: 430, alignSelf: 'center', paddingHorizontal: spacing.lg },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.md },
+  close: { color: colors.muted, fontSize: 18 },
+  progress: { flex: 1 },
+  page: { flex: 1 },
+  content: { flexGrow: 1, justifyContent: 'center', paddingVertical: spacing.lg, gap: spacing.lg },
+  label: { textAlign: 'center', color: colors.accent },
+  panel: { padding: spacing.md, borderRadius: radius.card, borderWidth: 1, borderColor: colors.raised, backgroundColor: '#1e2030' },
   footer: { flexDirection: 'row', gap: spacing.sm, paddingBottom: spacing.md },
   next: { flex: 1 },
 });

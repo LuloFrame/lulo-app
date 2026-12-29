@@ -1,4 +1,13 @@
+import { useEffect } from 'react';
 import { View } from 'react-native';
+import Animated, {
+  Easing,
+  type SharedValue,
+  useAnimatedProps,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 
 import type { Diagram as Spec, DiagramNode, NodeKind, Status } from '@/engine/diagram';
@@ -8,6 +17,31 @@ const WIDTH = 360;
 const NODE_HEIGHT = 84;
 const ROW_GAP = 46;
 const GAP = 8;
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
+
+type Curve = { x1: number; y1: number; x2: number; y2: number };
+
+/** A request travelling down a link; `phase` spreads several along the same curve. */
+function Packet({ curve, phase, clock, color }: { curve: Curve; phase: number; clock: SharedValue<number>; color: string }) {
+  const animatedProps = useAnimatedProps(() => {
+    const { x1, y1, x2, y2 } = curve;
+    const bend = (y2 - y1) / 2;
+    const t = (clock.value + phase) % 1;
+    const u = 1 - t;
+    return {
+      cx: (u * u * u + 3 * u * u * t) * x1 + (3 * u * t * t + t * t * t) * x2,
+      cy: u * u * u * y1 + 3 * u * u * t * (y1 + bend) + 3 * u * t * t * (y2 - bend) + t * t * t * y2,
+    };
+  });
+  return <AnimatedCircle r={3.5} fill={color} animatedProps={animatedProps} />;
+}
+
+function LoadBar({ x, y, width, color }: { x: number; y: number; width: number; color: string }) {
+  const animatedProps = useAnimatedProps(() => ({ width: withTiming(width, { duration: 450 }) }));
+  return <AnimatedRect x={x} y={y} height={4} rx={2} fill={color} animatedProps={animatedProps} />;
+}
 
 const STATUS: Record<Status, string> = { ok: colors.good, busy: colors.warn, down: colors.bad };
 const KIND: Record<NodeKind, string> = {
@@ -102,7 +136,7 @@ function Node({ node }: { node: Box }) {
       {node.load !== undefined && (
         <>
           <Rect x={node.x + 10} y={node.y + 72} width={node.width - 20} height={4} rx={2} fill={colors.raised} />
-          <Rect x={node.x + 10} y={node.y + 72} width={(node.width - 20) * Math.min(node.load, 1)} height={4} rx={2} fill={color} />
+          <LoadBar x={node.x + 10} y={node.y + 72} width={(node.width - 20) * Math.min(node.load, 1)} color={color} />
         </>
       )}
     </G>
@@ -113,6 +147,10 @@ export function Diagram({ diagram, description }: { diagram: Spec; description: 
   const boxes = layout(diagram);
   const byId = new Map(boxes.map((box) => [box.id, box]));
   const height = diagram.layers.length * (NODE_HEIGHT + ROW_GAP) - ROW_GAP + 8;
+  const clock = useSharedValue(0);
+  useEffect(() => {
+    clock.value = withRepeat(withTiming(1, { duration: 1600, easing: Easing.linear }), -1);
+  }, [clock]);
 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={description} style={{ width: '100%', aspectRatio: WIDTH / height }}>
@@ -148,6 +186,10 @@ export function Diagram({ diagram, description }: { diagram: Spec; description: 
                 fill="none"
               />
               <Path d={`M${x2 - 5} ${y2 - 8}L${x2} ${y2 - 1}L${x2 + 5} ${y2 - 8}Z`} fill={color} />
+              {to.status !== 'down' &&
+                (to.status === 'busy' ? [0, 0.25, 0.5, 0.75] : [0, 0.5]).map((phase) => (
+                  <Packet key={phase} curve={{ x1, y1, x2, y2: y2 - 5 }} phase={phase} clock={clock} color={color} />
+                ))}
               {link.label && (
                 <SvgText x={(x1 + x2) / 2 + 8} y={y1 + bend + 3} fill={colors.muted} fontSize={10} fontFamily={fonts.mono}>
                   {link.label}
