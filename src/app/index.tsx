@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { lessons } from '@/content';
 import { LessonList } from '@/features/lessons/LessonList';
-import { ActivityGrid } from '@/features/profile/ActivityGrid';
 import { MasteryCard } from '@/features/profile/MasteryCard';
 import { ProfileHeader } from '@/features/profile/ProfileHeader';
 import { StreakCard } from '@/features/profile/StreakCard';
@@ -18,7 +17,6 @@ export default function HomeScreen() {
         <ProfileHeader />
         <StreakCard onPressToday={() => router.push(`/lesson/${lessons[0].id}`)} />
         <MasteryCard />
-        <ActivityGrid />
         <LessonList />
         {__DEV__ && (
           <Link href="/design-system" style={{ ...text.label, color: colors.accent }}>

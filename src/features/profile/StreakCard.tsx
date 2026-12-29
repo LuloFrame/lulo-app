@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { ActivityGrid } from '@/features/profile/ActivityGrid';
 import { sampleProfile } from '@/features/profile/sample';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -37,6 +38,9 @@ export function StreakCard({ onPressToday }: { onPressToday: () => void }) {
           </View>
         ))}
       </View>
+      <Pressable accessibilityRole="button" onPress={() => setOpen(true)} hitSlop={12}>
+        <Text style={styles.link}>Ver historial</Text>
+      </Pressable>
       <Button label={`Completa 1 lección hoy para asegurar el día ${streakDays + 1}`} onPress={onPressToday} />
 
       <Sheet title="Registro de racha" visible={open} onClose={() => setOpen(false)}>
@@ -44,12 +48,14 @@ export function StreakCard({ onPressToday }: { onPressToday: () => void }) {
           Racha actual: {streakDays} días. Mejor racha: {bestStreakDays} días.
         </Text>
         <Text style={text.body}>Cada día con al menos una lección completada mantiene tu racha.</Text>
+        <ActivityGrid />
       </Sheet>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
+  link: { ...text.body, color: colors.accent, textAlign: 'center' },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   week: { marginVertical: spacing.sm, alignItems: 'flex-start' },
   day: { alignItems: 'center', gap: spacing.sm },
