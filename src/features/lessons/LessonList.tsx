@@ -2,7 +2,7 @@ import { Link } from 'expo-router';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { lessons } from '@/content';
-import { colors, spacing } from '@/ui/theme';
+import { colors, radius, spacing, text } from '@/ui/theme';
 
 export function LessonList() {
   return (
@@ -18,5 +18,5 @@ export function LessonList() {
 
 const styles = StyleSheet.create({
   list: { padding: spacing.md, gap: spacing.sm },
-  item: { padding: spacing.md, borderRadius: 12, backgroundColor: colors.surface, color: colors.ink },
+  item: { ...text.heading, padding: spacing.lg, borderRadius: radius.card, backgroundColor: colors.surface, overflow: 'hidden' },
 });
