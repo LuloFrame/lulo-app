@@ -22,5 +22,5 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: colors.accent },
   secondary: { backgroundColor: colors.raised },
   pressed: { opacity: 0.85 },
-  label: { fontFamily: fonts.medium, fontSize: 14 },
+  label: { fontFamily: fonts.medium, fontSize: 14, textAlign: 'center' },
 });
