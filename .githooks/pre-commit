@@ -1,0 +1,6 @@
+#!/bin/sh
+# No commits on main: every change goes through a branch and a PR.
+if [ "$(git symbolic-ref --short -q HEAD)" = "main" ]; then
+  echo "pre-commit: blocked. Create a branch: git switch -c feat/<description>" >&2
+  exit 1
+fi

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec sh scripts/check-conventions.sh commit "$(head -n 1 "$1")"
