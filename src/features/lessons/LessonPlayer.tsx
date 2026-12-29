@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, SlideInRight } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import type { LessonBody, Simulator } from '@/content/types';
+import type { SectionBody, Simulator } from '@/content/types';
 import { cluster } from '@/engine/diagram';
 import { Glyph } from '@/features/lessons/Glyph';
 import { Headline } from '@/features/lessons/Headline';
@@ -15,7 +15,7 @@ import { ProgressBar } from '@/ui/ProgressBar';
 import { colors, radius, spacing, text } from '@/ui/theme';
 
 type Props = {
-  lesson: LessonBody;
+  lesson: SectionBody;
   renderSimulator: (scenario: Simulator) => ReactNode;
   onDone: () => void;
 };

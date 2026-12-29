@@ -1,0 +1,6 @@
+{
+  "id": "load-balancer-failures",
+  "status": "draft",
+  "title": "Cuando algo falla",
+  "summary": "Health checks y capacidad de sobra."
+}

@@ -1,13 +1,14 @@
 /** Longest text that fits one screen without scrolling. */
 export const MAX_SCREEN_CHARS = 220;
+const ROLES = ['problem', 'analogy', 'how', 'tradeoff', 'bridge'];
 
 type Data = Record<string, unknown>;
 
 const isObject = (value: unknown): value is Data => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Returns every problem found in a lesson file. An empty list means it is valid. */
-export function validateLesson(lesson: unknown): string[] {
-  if (!isObject(lesson)) return ['lesson: must be an object'];
+/** Returns every problem found in a section file. An empty list means it is valid. */
+export function validateSection(section: unknown): string[] {
+  if (!isObject(section)) return ['section: must be an object'];
   const errors: string[] = [];
 
   const text = (value: unknown, path: string, max = MAX_SCREEN_CHARS) => {
@@ -30,38 +31,45 @@ export function validateLesson(lesson: unknown): string[] {
     }
   };
 
-  text(lesson.id, 'id', 60);
-  text(lesson.title, 'title', 60);
-  text(lesson.summary, 'summary');
-  if (lesson.status === 'draft') return errors;
-  if (lesson.status !== 'ready') return [...errors, 'status: must be "draft" or "ready"'];
+  text(section.id, 'id', 60);
+  text(section.title, 'title', 60);
+  text(section.summary, 'summary');
+  if (section.status === 'draft') return errors;
+  if (section.status !== 'ready') return [...errors, 'status: must be "draft" or "ready"'];
 
-  for (const key of ['problem', 'analogy', 'tradeoff', 'bridge']) text(lesson[key], key);
-  question(lesson.guess, 'guess');
-  list(lesson.how, 'how', 3, 3).forEach((card, i) => text(card, `how[${i}]`));
-  list(lesson.questions, 'questions', 2, 2).forEach((item, i) => question(item, `questions[${i}]`));
+  const drawing = (value: unknown, path: string) => {
+    const ok = isObject(value) && ['trafficRps', 'capacityRps', 'servers'].every((key) => (value[key] as number) > 0);
+    if (!ok) errors.push(`${path}: needs trafficRps, capacityRps and servers above 0`);
+  };
 
-  const simulator = lesson.simulator;
-  if (!isObject(simulator)) errors.push('simulator: missing scenario');
-  else {
-    text(simulator.task, 'simulator.task');
-    for (const key of ['trafficRps', 'servers', 'capacityRps']) {
-      if (!(typeof simulator[key] === 'number' && simulator[key] > 0)) errors.push(`simulator.${key}: must be above 0`);
+  const screens = list(section.screens, 'screens', 5, 10);
+  screens.forEach((screen, i) => {
+    const path = `screens[${i}]`;
+    if (!isObject(screen)) return errors.push(`${path}: must be an object`);
+    if (screen.type === 'text') {
+      if (!ROLES.includes(screen.role as string)) errors.push(`${path}.role: must be one of ${ROLES.join(', ')}`);
+      text(screen.body, `${path}.body`);
+      if (screen.drawing !== undefined) drawing(screen.drawing, `${path}.drawing`);
+    } else if (screen.type === 'guess' || screen.type === 'decide') {
+      question(screen.question, `${path}.question`);
+    } else if (screen.type === 'simulator') {
+      if (!isObject(screen.scenario)) return errors.push(`${path}.scenario: missing scenario`);
+      text(screen.scenario.task, `${path}.scenario.task`);
+      drawing(screen.scenario, `${path}.scenario`);
+    } else errors.push(`${path}.type: unknown`);
+  });
+
+  if (screens.length > 0) {
+    const [first, last] = [screens[0], screens[screens.length - 1]] as Data[];
+    if (first?.role !== 'problem') errors.push('screens: the first one is the problem');
+    if (last?.role !== 'bridge') errors.push('screens: the last one is the bridge');
+    if (screens.filter((screen) => (screen as Data)?.type === 'decide').length !== 2) {
+      errors.push('screens: needs exactly 2 decide questions');
     }
   }
 
-  if (lesson.diagrams !== undefined) {
-    const diagrams = isObject(lesson.diagrams) ? lesson.diagrams : {};
-    const drawing = (value: unknown, path: string) => {
-      const ok = isObject(value) && ['trafficRps', 'capacityRps', 'servers'].every((key) => (value[key] as number) > 0);
-      if (!ok) errors.push(`${path}: needs trafficRps, capacityRps and servers above 0`);
-    };
-    drawing(diagrams.problem, 'diagrams.problem');
-    list(diagrams.how, 'diagrams.how', 3, 3).forEach((item, i) => drawing(item, `diagrams.how[${i}]`));
-  }
-
-  if (lesson.deepDive !== undefined) {
-    const deep = isObject(lesson.deepDive) ? lesson.deepDive : {};
+  if (section.deepDive !== undefined) {
+    const deep = isObject(section.deepDive) ? section.deepDive : {};
     list(deep.cards, 'deepDive.cards', 1, 4).forEach((card, i) => text(card, `deepDive.cards[${i}]`));
     text(deep.interview, 'deepDive.interview');
   }

@@ -1,5 +1,5 @@
+import type { ClusterSpec, Question, Screen, SectionBody, Simulator } from '@/content/types';
 import type { GlyphName } from '@/features/lessons/Glyph';
-import type { ClusterSpec, LessonBody, Question, Simulator } from '@/content/types';
 
 export type Step =
   | { kind: 'text'; label: string; body: string; drawing?: ClusterSpec; glyph?: GlyphName }
@@ -7,24 +7,35 @@ export type Step =
   | { kind: 'simulator'; label: string; scenario: Simulator }
   | { kind: 'done'; label: string };
 
-/** A ready lesson as one screen per step, in the order of docs/teaching-style.md. */
-export function toSteps(lesson: LessonBody): Step[] {
-  const { diagrams } = lesson;
+const TEXT: Record<Extract<Screen, { type: 'text' }>['role'], { label: string; glyph?: GlyphName }> = {
+  problem: { label: 'EL PROBLEMA' },
+  analogy: { label: 'PIÉNSALO ASÍ', glyph: 'idea' },
+  how: { label: 'CÓMO FUNCIONA' },
+  tradeoff: { label: 'LO QUE CUESTA', glyph: 'cost' },
+  bridge: { label: 'LO QUE SIGUE', glyph: 'next' },
+};
+
+function toStep(screen: Screen): Step {
+  switch (screen.type) {
+    case 'text':
+      return { kind: 'text', ...TEXT[screen.role], body: screen.body, drawing: screen.drawing };
+    case 'simulator':
+      return { kind: 'simulator', label: 'ROMPE EL SISTEMA', scenario: screen.scenario };
+    default:
+      return { kind: 'question', label: screen.type === 'guess' ? 'ADIVINA' : 'DECIDE', question: screen.question };
+  }
+}
+
+/** A ready section as one step per screen, plus the optional deep dive and the ending. */
+export function toSteps({ screens, deepDive }: SectionBody): Step[] {
   return [
-    { kind: 'text', label: 'EL PROBLEMA', body: lesson.problem, drawing: diagrams?.problem },
-    { kind: 'text', label: 'PIÉNSALO ASÍ', body: lesson.analogy, glyph: 'idea' },
-    { kind: 'question', label: 'ADIVINA', question: lesson.guess },
-    ...lesson.how.map((body, i): Step => ({ kind: 'text', label: 'CÓMO FUNCIONA', body, drawing: diagrams?.how[i] })),
-    { kind: 'simulator', label: 'ROMPE EL SISTEMA', scenario: lesson.simulator },
-    { kind: 'text', label: 'LO QUE CUESTA', body: lesson.tradeoff, glyph: 'cost' },
-    ...lesson.questions.map((question): Step => ({ kind: 'question', label: 'DECIDE', question })),
-    { kind: 'text', label: 'LO QUE SIGUE', body: lesson.bridge, glyph: 'next' },
-    ...(lesson.deepDive
+    ...screens.map(toStep),
+    ...(deepDive
       ? [
-          ...lesson.deepDive.cards.map((body): Step => ({ kind: 'text', label: 'A FONDO', body, glyph: 'deep' })),
-          { kind: 'text', label: 'PREGUNTA DE ENTREVISTA', body: lesson.deepDive.interview, glyph: 'interview' } as Step,
+          ...deepDive.cards.map((body): Step => ({ kind: 'text', label: 'A FONDO', body, glyph: 'deep' })),
+          { kind: 'text', label: 'PREGUNTA DE ENTREVISTA', body: deepDive.interview, glyph: 'interview' } as Step,
         ]
       : []),
-    { kind: 'done', label: 'LECCIÓN COMPLETADA' },
+    { kind: 'done', label: 'SECCIÓN COMPLETADA' },
   ];
 }

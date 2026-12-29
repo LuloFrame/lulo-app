@@ -1,0 +1,6 @@
+{
+  "id": "load-balancer-routing",
+  "status": "draft",
+  "title": "Cómo reparte",
+  "summary": "Turnos, menos conexiones y pesos."
+}
