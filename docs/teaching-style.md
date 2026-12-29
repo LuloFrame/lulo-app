@@ -1,18 +1,32 @@
 # Teaching style
 
-Draft. How lessons explain a topic. Lessons are written in Spanish.
+How lessons explain a topic. Lessons are written in Spanish.
 
-## Shape of a lesson (5 to 7 minutes, one idea)
+The explanation follows NeetCode and Devmaxx (one story, problem first). The practice follows Duolingo (short screens, immediate feedback, streak).
+
+## Shape of a lesson (5 to 7 minutes, one idea, one screen at a time)
 
 | Order | Part      | What it does                                             | Step   |
 |-------|-----------|----------------------------------------------------------|--------|
 | 1     | Problem   | Something in our app breaks, with a concrete number      | Watch  |
 | 2     | Analogy   | An everyday comparison                                   | Watch  |
-| 3     | How       | The mechanism, in three or four short cards              | Watch  |
-| 4     | Try it    | Break it and fix it in the simulator                     | Break  |
-| 5     | Trade-off | What the fix costs                                       | Decide |
-| 6     | Questions | One to three, each answer explaining why                 | Decide |
-| 7     | Bridge    | The new problem that opens the next lesson               | Decide |
+| 3     | Guess     | "What would you do?", before explaining                  | Watch  |
+| 4     | How       | The mechanism, in three short cards                      | Watch  |
+| 5     | Try it    | Break it and fix it in the simulator                     | Break  |
+| 6     | Trade-off | What the fix costs                                       | Decide |
+| 7     | Questions | Two, each answer explaining why                          | Decide |
+| 8     | Bridge    | The new problem that opens the next lesson               | Decide |
+
+No lives or penalties: a wrong answer teaches, it does not block.
+
+## Two layers, one lesson
+
+- **Base**, for everyone: school-level words, no prerequisites.
+- **Deep dive** ("A fondo"), optional: numbers, algorithms, trade-offs and an interview question.
+
+A lesson is good when a school student understands it and a professional does not feel their time was wasted. Test the first one with a school student, a university student and a professional.
+
+A placement test to skip known topics is out of scope for now.
 
 ## Rules
 
