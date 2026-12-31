@@ -11,7 +11,7 @@ export function QuestionCard({ question, chosen, onChoose }: Props) {
   const answered = chosen !== null;
   return (
     <View style={styles.card}>
-      <Text style={text.heading}>{question.prompt}</Text>
+      <Text style={styles.prompt}>{question.prompt}</Text>
       {question.options.map((option, i) => {
         const mark = !answered ? null : i === question.answer ? colors.good : i === chosen ? colors.bad : null;
         return (
@@ -49,6 +49,7 @@ export function QuestionCard({ question, chosen, onChoose }: Props) {
 
 const styles = StyleSheet.create({
   card: { gap: spacing.md, width: '100%', maxWidth: 600, alignSelf: 'center' },
+  prompt: { ...text.heading, fontSize: 22, lineHeight: 29 },
   pressed: { transform: [{ scale: 0.98 }] },
   feedback: { padding: spacing.md, gap: spacing.sm, borderRadius: 14, borderLeftWidth: 3, backgroundColor: colors.surface },
   option: { padding: spacing.md, borderRadius: 18, borderWidth: 1, borderColor: colors.raised, backgroundColor: colors.surface },

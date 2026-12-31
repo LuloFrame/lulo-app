@@ -3,21 +3,33 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { sections, topics } from '@/content';
 import { useProgress } from '@/lib/progress';
+import { ProgressBar } from '@/ui/ProgressBar';
 import { colors, radius, spacing, text } from '@/ui/theme';
-import { useWide, WIDE_WIDTH } from '@/ui/useWide';
+import { useWide } from '@/ui/useWide';
 
 export function TopicView({ id }: { id: string }) {
   const wide = useWide();
   const done = useProgress().sections;
   const topic = topics.find((item) => item.id === id);
   if (!topic) return <Text style={[text.body, styles.screen]}>Tema no encontrado</Text>;
+  const finished = topic.sections.filter((sectionId) => done[sectionId]).length;
+  const next = topic.sections.find((sectionId) => !done[sectionId]);
 
   return (
     <ScrollView contentContainerStyle={[styles.screen, wide && styles.wide]}>
       <Text style={text.title}>{topic.title}</Text>
       <Text style={text.body}>{topic.summary}</Text>
-      {topic.sections.length === 0 && <Text style={text.label}>PRONTO</Text>}
-      <View style={[styles.sections, wide && styles.grid]}>
+      {topic.sections.length === 0 ? (
+        <Text style={text.label}>PRONTO</Text>
+      ) : (
+        <View style={styles.progress}>
+          <Text style={text.label}>
+            {finished} DE {topic.sections.length} SECCIONES
+          </Text>
+          <ProgressBar value={finished / topic.sections.length} color={colors.good} />
+        </View>
+      )}
+      <View style={styles.sections}>
       {topic.sections.map((sectionId, i) => {
         const section = sections.find((item) => item.id === sectionId);
         if (!section) return null;
@@ -29,7 +41,7 @@ export function TopicView({ id }: { id: string }) {
             accessibilityState={{ disabled: !ready }}
             disabled={!ready}
             onPress={() => router.push(`/lesson/${section.id}`)}
-            style={({ pressed }) => [styles.item, wide && styles.cell, !ready && styles.locked, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.item, section.id === next && styles.next, !ready && styles.locked, pressed && styles.pressed]}
           >
             <View style={[styles.number, ready && styles.numberReady, done[section.id] && styles.numberDone]}>
               <Text style={[text.label, ready && { color: colors.onAccent }]}>{done[section.id] ? '✓' : i + 1}</Text>
@@ -49,11 +61,11 @@ export function TopicView({ id }: { id: string }) {
 
 const styles = StyleSheet.create({
   screen: { width: '100%', maxWidth: 430, alignSelf: 'center', padding: spacing.md, gap: spacing.md },
-  wide: { maxWidth: WIDE_WIDTH, paddingTop: spacing.lg },
-  sections: { gap: spacing.md },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: '48%', flexGrow: 1 },
-  item: { flexDirection: 'row', gap: spacing.md, padding: spacing.lg, borderRadius: radius.card, backgroundColor: colors.surface },
+  wide: { maxWidth: 640, paddingTop: spacing.lg },
+  progress: { gap: spacing.sm },
+  sections: { gap: spacing.sm },
+  item: { flexDirection: 'row', gap: spacing.md, padding: spacing.md, borderRadius: radius.card, borderWidth: 1, borderColor: colors.surface, backgroundColor: colors.surface },
+  next: { borderColor: colors.accent },
   locked: { opacity: 0.55 },
   pressed: { transform: [{ scale: 0.98 }] },
   number: { width: 32, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised },

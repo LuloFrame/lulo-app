@@ -18,8 +18,8 @@ const SHAPES: Record<GlyphName, { color: string; path: string }> = {
 export function Glyph({ name }: { name: GlyphName }) {
   const { color, path } = SHAPES[name];
   return (
-    <Animated.View entering={ZoomIn.duration(450)} style={{ alignSelf: 'center' }}>
-      <Svg width={148} height={148} viewBox="0 0 148 148">
+    <Animated.View entering={ZoomIn.duration(450)} style={{ alignSelf: 'flex-start' }}>
+      <Svg width={96} height={96} viewBox="0 0 148 148">
         <Circle cx={74} cy={74} r={72} fill={color} opacity={0.07} />
         <Circle cx={74} cy={74} r={50} fill={color} opacity={0.14} />
         <Path d={path} transform="translate(44 44) scale(2.5)" fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
