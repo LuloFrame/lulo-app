@@ -1,6 +1,129 @@
 {
   "id": "load-balancer-routing",
-  "status": "draft",
+  "status": "ready",
   "title": "Cómo reparte",
-  "summary": "Turnos, menos conexiones y pesos."
+  "summary": "Turnos, menos conexiones y pesos.",
+  "screens": [
+    {
+      "type": "text",
+      "role": "problem",
+      "body": "Un servidor es el doble de grande. Si todos reciben lo mismo, los pequeños se ahogan.",
+      "drawing": {
+        "trafficRps": 360,
+        "capacityRps": 100,
+        "servers": 3,
+        "capacities": [
+          200,
+          100,
+          100
+        ]
+      }
+    },
+    {
+      "type": "guess",
+      "question": {
+        "prompt": "¿Cómo repartirías las peticiones entre un servidor grande y dos pequeños?",
+        "options": [
+          "Lo mismo a cada uno",
+          "Más al que puede más",
+          "Todo al grande"
+        ],
+        "answer": 1,
+        "why": "Repartir según lo que aguanta cada uno evita que los pequeños se saturen."
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Por turnos (round robin): uno, dos, tres y otra vez. Va bien si los servidores son iguales.",
+      "drawing": {
+        "trafficRps": 180,
+        "capacityRps": 100,
+        "servers": 3,
+        "view": "turns"
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Con pesos: el grande recibe 2 peticiones por cada 1 que reciben los otros.",
+      "drawing": {
+        "trafficRps": 360,
+        "capacityRps": 100,
+        "servers": 3,
+        "capacities": [
+          200,
+          100,
+          100
+        ],
+        "view": "weights"
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Menos conexiones: va al que tiene menos en curso. Útil si unas peticiones tardan mucho.",
+      "drawing": {
+        "trafficRps": 180,
+        "capacityRps": 100,
+        "servers": 3,
+        "view": "connections",
+        "connections": [
+          12,
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "type": "simulator",
+      "scenario": {
+        "task": "360 peticiones; uno aguanta 200 y dos aguantan 100. Cambia el método.",
+        "trafficRps": 360,
+        "capacityRps": 100,
+        "servers": 3,
+        "capacities": [
+          200,
+          100,
+          100
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "No lo programas tú: Nginx trae turnos, pesos y menos conexiones. Eliges en la configuración."
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Subes videos: unas peticiones tardan 1 segundo y otras 5 minutos. ¿Qué método usas?",
+        "options": [
+          "Por turnos",
+          "Menos conexiones",
+          "Siempre el primero"
+        ],
+        "answer": 1,
+        "why": "Por turnos puede acumular videos largos en un mismo servidor. Contar lo que está en curso lo evita."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Agregas un servidor tres veces más potente que los demás. ¿Qué haces?",
+        "options": [
+          "Nada, los turnos lo aprovechan",
+          "Darle peso 3",
+          "Apagar los pequeños"
+        ],
+        "answer": 1,
+        "why": "Con turnos recibiría lo mismo que los pequeños. El peso 3 le manda el triple."
+      }
+    },
+    {
+      "type": "text",
+      "role": "bridge",
+      "body": "Ya sabes repartir. ¿Y si un servidor deja de responder y le sigues mandando peticiones?"
+    }
+  ]
 }

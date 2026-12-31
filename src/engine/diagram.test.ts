@@ -25,3 +25,19 @@ test('each view explains one thing', () => {
   assert.equal(servers(cluster({ ...base, view: 'entry' }))[0].status, undefined);
   assert.equal(servers(cluster({ ...base, view: 'health', down: [2] }))[2].detail, 'no responde');
 });
+
+test('weights give bigger servers more of the traffic', () => {
+  const base = { trafficRps: 360, capacityRps: 100, servers: 3, capacities: [200, 100, 100] };
+  assert.deepEqual(servers(cluster(base)).map((node) => node.status), ['ok', 'busy', 'busy']);
+  assert.deepEqual(servers(cluster({ ...base, weighted: true })).map((node) => node.detail), ['180/200 rps', '90/100 rps', '90/100 rps']);
+});
+
+test('least connections points at the least busy server', () => {
+  const drawing = cluster({ trafficRps: 180, capacityRps: 100, servers: 3, view: 'connections', connections: [12, 3, 9] });
+  assert.deepEqual(servers(drawing).map((node) => node.detail), ['12 en curso', '3: la próxima', '9 en curso']);
+});
+
+test('the weights view is drawn with the weighted split', () => {
+  const drawing = cluster({ trafficRps: 360, capacityRps: 100, servers: 3, capacities: [200, 100, 100], view: 'weights' });
+  assert.deepEqual(servers(drawing).map((node) => node.status), ['ok', 'ok', 'ok']);
+});
