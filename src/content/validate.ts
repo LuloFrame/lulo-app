@@ -40,6 +40,12 @@ export function validateSection(section: unknown): string[] {
   const drawing = (value: unknown, path: string) => {
     const ok = isObject(value) && ['trafficRps', 'capacityRps', 'servers'].every((key) => (value[key] as number) > 0);
     if (!ok) errors.push(`${path}: needs trafficRps, capacityRps and servers above 0`);
+    for (const key of ['capacities', 'connections']) {
+      const values = isObject(value) ? value[key] : undefined;
+      if (values !== undefined && !(Array.isArray(values) && values.length === (value as Data).servers)) {
+        errors.push(`${path}.${key}: needs one value per server`);
+      }
+    }
   };
 
   const screens = list(section.screens, 'screens', 5, 10);

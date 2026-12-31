@@ -12,14 +12,19 @@ const MAX_SERVERS = 4;
 
 export function Simulator({ scenario }: { scenario: Scenario }) {
   const wide = useWide();
-  const { task, trafficRps, capacityRps } = scenario;
+  const { task, trafficRps, capacityRps, capacities } = scenario;
+  const [weighted, setWeighted] = useState(false);
   const [servers, setServers] = useState(scenario.servers);
   const [down, setDown] = useState<number[]>([]);
 
   const healthy = servers - down.length;
-  const overloaded = healthy > 0 && trafficRps / healthy > capacityRps;
-  const [message, color] =
-    healthy === 0
+  const drawing = cluster({ trafficRps, capacityRps, servers, down, capacities, weighted });
+  const overloaded = drawing.layers.at(-1)?.some((node) => (node.load ?? 0) > 1);
+  const [message, color] = capacities
+    ? overloaded
+      ? ['Los pequeños se ahogan y al grande le sobra.', colors.warn]
+      : ['Cada uno recibe según su tamaño.', colors.good]
+    : healthy === 0
       ? ['No queda ningún servidor: la app está caída.', colors.bad]
       : overloaded
         ? ['Saturado: llega más de lo que aguantan.', colors.warn]
@@ -33,25 +38,41 @@ export function Simulator({ scenario }: { scenario: Scenario }) {
   return (
     <View style={[styles.simulator, wide && styles.wide]}>
       <View style={[styles.stage, wide && styles.half]}>
-        <Diagram diagram={cluster({ trafficRps, capacityRps, servers, down })} description={message} />
+        <Diagram diagram={drawing} description={message} />
       </View>
       <View style={[styles.controls, wide && styles.half]}>
         <Text style={text.body}>{task}</Text>
         <Text accessibilityLiveRegion="polite" style={[text.heading, { color }]}>
           {message}
         </Text>
-        {servers < MAX_SERVERS && <Button label="Agregar servidor" onPress={() => setServers(servers + 1)} />}
-        <View style={styles.row}>
-          {Array.from({ length: servers }, (_, i) => (
-            <View key={i} style={styles.toggle}>
-              <Button
-                variant="secondary"
-                label={`${down.includes(i) ? 'Encender' : 'Apagar'} ${i + 1}`}
-                onPress={() => toggle(i)}
-              />
+        {capacities ? (
+          <View style={styles.row}>
+            {[false, true].map((option) => (
+              <View key={String(option)} style={styles.toggle}>
+                <Button
+                  variant={weighted === option ? 'primary' : 'secondary'}
+                  label={option ? 'Con pesos' : 'Por turnos'}
+                  onPress={() => setWeighted(option)}
+                />
+              </View>
+            ))}
+          </View>
+        ) : (
+          <>
+            {servers < MAX_SERVERS && <Button label="Agregar servidor" onPress={() => setServers(servers + 1)} />}
+            <View style={styles.row}>
+              {Array.from({ length: servers }, (_, i) => (
+                <View key={i} style={styles.toggle}>
+                  <Button
+                    variant="secondary"
+                    label={`${down.includes(i) ? 'Encender' : 'Apagar'} ${i + 1}`}
+                    onPress={() => toggle(i)}
+                  />
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
+          </>
+        )}
       </View>
     </View>
   );
