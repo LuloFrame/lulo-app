@@ -32,6 +32,13 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
   const waiting = step.kind === 'question' && answers[index] === undefined;
   const right = steps.filter((item, i) => item.kind === 'question' && answers[i] === item.question.answer).length;
   const total = steps.filter((item) => item.kind === 'question').length;
+  // On a computer a screen with something to look at uses two columns; the rest stay at reading width.
+  const two = step.kind === 'simulator' || ((step.kind === 'text' || step.kind === 'question') && step.drawing !== undefined);
+  const label = (
+    <Animated.Text key={`label-${index}`} entering={FadeIn.duration(400)} style={[text.label, styles.label]}>
+      {step.label}
+    </Animated.Text>
+  );
 
   const forward = () => {
     if (index === steps.length - 2) onComplete(right, total);
@@ -52,21 +59,22 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
         </Text>
       </View>
 
-      {/* Outside the scroll, so it never slides under the progress bar. */}
-      <Animated.Text key={`label-${index}`} entering={FadeIn.duration(400)} style={[text.label, styles.label]}>
-        {step.label}
-      </Animated.Text>
+      {/* On a phone it sits outside the scroll, so it never slides under the progress bar. */}
+      {!wide && <View style={styles.column}>{label}</View>}
 
       {/* The key replays the entrance and resets scroll and simulator on each step. */}
       <Animated.View key={index} entering={SlideInRight.springify().damping(22).stiffness(220)} style={styles.page}>
         <ScrollView
           style={styles.scroll}
-          contentContainerStyle={[styles.column, wide && styles.wideColumn, styles.content]}
+          contentContainerStyle={[styles.column, wide && (two ? styles.wideColumn : styles.reading), styles.content, wide && styles.centered]}
         >
+          {/* Beside a drawing the label stays with its title instead of at the top of the columns. */}
+          {wide && !(step.kind === 'text' && step.drawing) && label}
           {step.kind === 'text' && (
             // Side by side on a computer when there is a drawing to show.
             <View style={[styles.textStep, wide && step.drawing && styles.split]}>
               <View style={[styles.words, wide && step.drawing && styles.half]}>
+                {wide && step.drawing && label}
                 {step.glyph && <Glyph name={step.glyph} />}
                 <Headline body={step.body} />
               </View>
@@ -84,7 +92,7 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
             // Like the text steps: the drawing sits beside the question on a computer.
             <View style={[styles.textStep, wide && step.drawing && styles.split]}>
               {step.drawing && (
-                <View style={[styles.panel, wide && styles.widePanel]}>
+                <View style={[styles.panel, styles.questionPanel, wide && styles.widePanel]}>
                   <Drawing spec={step.drawing} description={step.question.prompt} />
                 </View>
               )}
@@ -110,7 +118,7 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
       {!waiting && (
         <Animated.View entering={FadeInDown.duration(300)} style={[styles.column, wide && styles.wideColumn, styles.footer]}>
           {index > 0 && !last && <Button label="Atrás" variant="secondary" onPress={() => setIndex(index - 1)} />}
-          <View style={styles.next}>
+          <View style={wide ? styles.nextWide : styles.next}>
             <Button label={last ? 'Terminar' : 'Continuar'} onPress={last ? onDone : forward} />
           </View>
         </Animated.View>
@@ -123,20 +131,24 @@ const styles = StyleSheet.create({
   screen: { flex: 1, overflow: 'hidden' },
   column: { width: '100%', maxWidth: 430, alignSelf: 'center', paddingHorizontal: spacing.lg },
   wideColumn: { maxWidth: WIDE_WIDTH },
-  textStep: { gap: spacing.md },
+  reading: { maxWidth: 640 },
+  textStep: { gap: spacing.lg },
   split: { flexDirection: 'row', alignItems: 'center', gap: 48 },
   words: { gap: spacing.md },
   half: { flex: 1 },
-  widePanel: { flex: 1, maxWidth: 440, padding: spacing.lg },
+  questionPanel: { maxWidth: 300 },
+  widePanel: { flex: 1, maxWidth: 480, padding: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.md },
   close: { color: colors.muted, fontSize: 18 },
   progress: { flex: 1 },
+  nextWide: { width: 240, marginLeft: 'auto' },
   // minHeight 0 lets the page shrink, so only its content scrolls and the footer stays put (web).
   page: { flex: 1, minHeight: 0 },
   scroll: { flex: 1 },
-  content: { flexGrow: 1, justifyContent: 'center', paddingVertical: spacing.md, gap: spacing.md },
-  label: { textAlign: 'center', color: colors.accent, paddingTop: spacing.md },
-  panel: { width: '100%', maxWidth: 300, alignSelf: 'center', padding: spacing.sm, borderRadius: radius.card, borderWidth: 1, borderColor: colors.raised, backgroundColor: '#1e2030' },
+  content: { flexGrow: 1, paddingVertical: spacing.md, gap: spacing.md },
+  centered: { justifyContent: 'center' },
+  label: { color: colors.accent, paddingTop: spacing.md },
+  panel: { width: '100%', maxWidth: 380, alignSelf: 'center', padding: spacing.sm, borderRadius: radius.card, borderWidth: 1, borderColor: colors.raised, backgroundColor: '#1e2030' },
   footer: { flexDirection: 'row', gap: spacing.sm, paddingBottom: spacing.md },
   next: { flex: 1 },
 });

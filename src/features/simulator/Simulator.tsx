@@ -118,7 +118,7 @@ function Traffic({ scenario }: { scenario: Scenario }) {
 }
 
 const styles = StyleSheet.create({
-  simulator: { gap: spacing.sm, width: '100%', maxWidth: 310, alignSelf: 'center' },
+  simulator: { gap: spacing.md, width: '100%' },
   wide: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 48 },
   stage: { width: '100%' },
   controls: { gap: spacing.sm },
