@@ -1,6 +1,286 @@
 {
   "id": "load-balancer-diagrams",
-  "status": "draft",
+  "status": "ready",
   "title": "Cómo se dibuja",
-  "summary": "El mismo sistema en C4 y en secuencia."
+  "summary": "El mismo sistema en C4 y en secuencia.",
+  "screens": [
+    {
+      "type": "text",
+      "role": "problem",
+      "body": "Llega alguien nuevo al equipo. Le explicas el sistema hablando y cada uno termina imaginando algo distinto."
+    },
+    {
+      "type": "guess",
+      "question": {
+        "prompt": "¿Cómo se lo explicarías?",
+        "options": [
+          "Mostrando todo el código",
+          "Con dibujos, de lo general al detalle",
+          "Con un solo dibujo que tenga todo"
+        ],
+        "answer": 1,
+        "why": "Como un mapa: primero la ciudad, luego la calle. Cada dibujo responde una pregunta."
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "C4 dibuja un sistema con cuatro niveles de zoom: contexto, contenedores, componentes y código. Casi siempre bastan los dos primeros."
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Contenedores: las aplicaciones y bases de datos (no es Docker). Cada flecha va en una dirección y dice qué hace y cómo.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "user",
+              "icon": "users",
+              "name": "Usuario",
+              "tech": "Persona"
+            }
+          ],
+          [
+            {
+              "id": "api",
+              "icon": "server",
+              "name": "API",
+              "tech": "Node.js"
+            }
+          ],
+          [
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Base de datos",
+              "tech": "PostgreSQL"
+            },
+            {
+              "id": "sessions",
+              "icon": "cache",
+              "name": "Sesiones",
+              "tech": "Redis"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "user",
+            "to": "api",
+            "label": "usa · HTTPS"
+          },
+          {
+            "from": "api",
+            "to": "db",
+            "label": "lee · SQL"
+          },
+          {
+            "from": "api",
+            "to": "sessions",
+            "label": "sesión · TCP"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Despliegue: dónde corre cada cosa, por ejemplo en producción. Aquí sí aparecen el balanceador y las copias de tu API.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "user",
+              "icon": "users",
+              "name": "Usuario",
+              "tech": "Persona"
+            }
+          ],
+          [
+            {
+              "id": "lb",
+              "icon": "balancer",
+              "name": "Balanceador",
+              "tech": "Nginx"
+            }
+          ],
+          [
+            {
+              "id": "api1",
+              "icon": "server",
+              "name": "API 1",
+              "tech": "Node.js"
+            },
+            {
+              "id": "api2",
+              "icon": "server",
+              "name": "API 2",
+              "tech": "Node.js"
+            }
+          ],
+          [
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Base de datos",
+              "tech": "PostgreSQL"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "user",
+            "to": "lb",
+            "label": "HTTPS"
+          },
+          {
+            "from": "lb",
+            "to": "api1",
+            "label": "HTTP"
+          },
+          {
+            "from": "lb",
+            "to": "api2",
+            "label": "HTTP"
+          },
+          {
+            "from": "api1",
+            "to": "db",
+            "label": "SQL"
+          },
+          {
+            "from": "api2",
+            "to": "db",
+            "label": "SQL"
+          }
+        ],
+        "frame": {
+          "label": "Producción",
+          "from": 1,
+          "to": 3
+        }
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Secuencia (UML): quién le habla a quién y en qué orden, de arriba abajo. Línea continua pide; línea punteada responde.",
+      "drawing": {
+        "kind": "sequence",
+        "actors": [
+          "Usuario",
+          "Balanceador",
+          "API 2",
+          "Redis"
+        ],
+        "messages": [
+          {
+            "from": 0,
+            "to": 1,
+            "label": "GET /perfil"
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "label": "reenvía"
+          },
+          {
+            "from": 2,
+            "to": 3,
+            "label": "¿sesión?"
+          },
+          {
+            "from": 3,
+            "to": 2,
+            "label": "es Ana",
+            "reply": true
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "label": "200 OK",
+            "reply": true
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "label": "200 OK",
+            "reply": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "tradeoff",
+      "body": "Un dibujo viejo engaña más que no tener ninguno. Dibuja solo lo que responde una pregunta y actualízalo cuando algo cambie."
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Alguien inicia sesión. Para que la API 2 lo reconozca después, ¿qué paso falta?",
+        "options": [
+          "Guardar la sesión en Redis",
+          "Reiniciar el balanceador",
+          "Enviar la contraseña a la API 2"
+        ],
+        "answer": 0,
+        "why": "Si API 1 responde sin guardar la sesión, nadie más sabe que esa persona entró."
+      },
+      "drawing": {
+        "kind": "sequence",
+        "actors": [
+          "Usuario",
+          "Balanceador",
+          "API 1",
+          "Redis"
+        ],
+        "messages": [
+          {
+            "from": 0,
+            "to": 1,
+            "label": "POST /login"
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "label": "reenvía"
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "label": "200 OK",
+            "reply": true
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "label": "200 OK",
+            "reply": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Quieres mostrar cuántas copias de la API hay en producción. ¿Qué diagrama usas?",
+        "options": [
+          "El de contexto",
+          "El de contenedores",
+          "El de despliegue"
+        ],
+        "answer": 2,
+        "why": "El de contenedores dice qué piezas hay. Cuántas copias y dónde corren va en el de despliegue."
+      }
+    },
+    {
+      "type": "text",
+      "role": "bridge",
+      "body": "En tu despliegue hay un solo balanceador. Si se cae, nadie entra. Eso se llama disponibilidad y es el siguiente tema."
+    }
+  ]
 }
