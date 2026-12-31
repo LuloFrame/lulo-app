@@ -80,17 +80,22 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
               )}
             </View>
           )}
-          {step.kind === 'question' && step.drawing && (
-            <View style={[styles.panel, wide && styles.widePanelAlone]}>
-              <Drawing spec={step.drawing} description={step.question.prompt} />
-            </View>
-          )}
           {step.kind === 'question' && (
-            <QuestionCard
-              question={step.question}
-              chosen={answers[index] ?? null}
-              onChoose={(choice) => setAnswers({ ...answers, [index]: choice })}
-            />
+            // Like the text steps: the drawing sits beside the question on a computer.
+            <View style={[styles.textStep, wide && step.drawing && styles.split]}>
+              {step.drawing && (
+                <View style={[styles.panel, wide && styles.widePanel]}>
+                  <Drawing spec={step.drawing} description={step.question.prompt} />
+                </View>
+              )}
+              <View style={wide && step.drawing && styles.half}>
+                <QuestionCard
+                  question={step.question}
+                  chosen={answers[index] ?? null}
+                  onChoose={(choice) => setAnswers({ ...answers, [index]: choice })}
+                />
+              </View>
+            </View>
           )}
           {step.kind === 'simulator' && renderSimulator(step.scenario)}
           {step.kind === 'done' && (
@@ -123,7 +128,6 @@ const styles = StyleSheet.create({
   words: { gap: spacing.md },
   half: { flex: 1 },
   widePanel: { flex: 1, maxWidth: 440, padding: spacing.lg },
-  widePanelAlone: { maxWidth: 440 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.md },
   close: { color: colors.muted, fontSize: 18 },
   progress: { flex: 1 },

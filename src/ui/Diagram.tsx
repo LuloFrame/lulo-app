@@ -211,9 +211,14 @@ export function Diagram({ diagram, description }: { diagram: Spec; description: 
           const y2 = to.y;
           const color = to.status ? STATUS[to.status] : colors.muted;
           const bend = (y2 - y1) / 2;
-          // In a model each label goes on the outer side of its line, so two never collide.
-          const leftSide = diagram.still && x1 + x2 < WIDTH;
-          const labelX = (x1 + x2) / 2 + (leftSide ? -8 : 8);
+          // A model's curves are nearly flat halfway, so a label sits by the upright end
+          // farther from the middle, on the outer side. Two labels then never collide.
+          const atTarget = Math.abs(x2 - WIDTH / 2) >= Math.abs(x1 - WIDTH / 2);
+          const straight = !diagram.still || x1 === x2;
+          const end = atTarget ? x2 : x1;
+          const leftSide = !straight && end < WIDTH / 2;
+          const labelX = (straight ? (x1 + x2) / 2 : end) + (leftSide ? -9 : 9);
+          const labelY = straight ? y1 + bend + 3 : atTarget ? y2 - 8 : y1 + 13;
           return (
             <G key={`${link.from}-${link.to}`} opacity={to.status === 'down' ? 0.45 : 1}>
               <Path
@@ -230,7 +235,7 @@ export function Diagram({ diagram, description }: { diagram: Spec; description: 
                   <Packet key={phase} curve={{ x1, y1, x2, y2: y2 - 5 }} phase={phase} clock={clock} color={color} />
                 ))}
               {link.label && (
-                <SvgText x={labelX} y={y1 + bend + 3} fill={colors.muted} fontSize={10} fontFamily={fonts.mono} textAnchor={leftSide ? 'end' : 'start'}>
+                <SvgText x={labelX} y={labelY} fill={colors.muted} fontSize={10} fontFamily={fonts.mono} textAnchor={leftSide ? 'end' : 'start'}>
                   {link.label}
                 </SvgText>
               )}
