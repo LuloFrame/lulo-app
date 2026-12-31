@@ -4,13 +4,12 @@ import Animated, { FadeIn, FadeInDown, SlideInRight } from 'react-native-reanima
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { SectionBody, Simulator } from '@/content/types';
-import { cluster } from '@/engine/diagram';
+import { Drawing } from '@/features/lessons/Drawing';
 import { Glyph } from '@/features/lessons/Glyph';
 import { Headline } from '@/features/lessons/Headline';
 import { QuestionCard } from '@/features/lessons/QuestionCard';
 import { toSteps } from '@/features/lessons/steps';
 import { Button } from '@/ui/Button';
-import { Diagram } from '@/ui/Diagram';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { colors, radius, spacing, text } from '@/ui/theme';
 import { useWide, WIDE_WIDTH } from '@/ui/useWide';
@@ -76,9 +75,14 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
                   entering={FadeInDown.delay(360).duration(600)}
                   style={[styles.panel, wide && styles.widePanel]}
                 >
-                  <Diagram diagram={cluster(step.drawing)} description={step.body} />
+                  <Drawing spec={step.drawing} description={step.body} />
                 </Animated.View>
               )}
+            </View>
+          )}
+          {step.kind === 'question' && step.drawing && (
+            <View style={[styles.panel, wide && styles.widePanelAlone]}>
+              <Drawing spec={step.drawing} description={step.question.prompt} />
             </View>
           )}
           {step.kind === 'question' && (
@@ -119,6 +123,7 @@ const styles = StyleSheet.create({
   words: { gap: spacing.md },
   half: { flex: 1 },
   widePanel: { flex: 1, maxWidth: 440, padding: spacing.lg },
+  widePanelAlone: { maxWidth: 440 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.md },
   close: { color: colors.muted, fontSize: 18 },
   progress: { flex: 1 },

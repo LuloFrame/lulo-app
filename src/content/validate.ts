@@ -37,7 +37,7 @@ export function validateSection(section: unknown): string[] {
   if (section.status === 'draft') return errors;
   if (section.status !== 'ready') return [...errors, 'status: must be "draft" or "ready"'];
 
-  const drawing = (value: unknown, path: string) => {
+  const cluster = (value: unknown, path: string) => {
     const ok = isObject(value) && ['trafficRps', 'capacityRps', 'servers'].every((key) => (value[key] as number) > 0);
     if (!ok) errors.push(`${path}: needs trafficRps, capacityRps and servers above 0`);
     for (const key of ['capacities', 'connections']) {
@@ -46,6 +46,36 @@ export function validateSection(section: unknown): string[] {
         errors.push(`${path}.${key}: needs one value per server`);
       }
     }
+  };
+  const c4 = (value: Data, path: string) => {
+    const boxes = list(value.rows, `${path}.rows`, 2, 4).flatMap((row, i) => list(row, `${path}.rows[${i}]`, 1, 3)) as Data[];
+    boxes.forEach((box) => {
+      text(box.name, `${path}.name`, 18);
+      text(box.tech, `${path}.tech`, 20);
+    });
+    const ids = boxes.map((box) => box.id);
+    list(value.arrows, `${path}.arrows`, 1, 8).forEach((arrow, i) => {
+      const item = arrow as Data;
+      text(item.label, `${path}.arrows[${i}].label`, 18);
+      if (!ids.includes(item.from) || !ids.includes(item.to)) errors.push(`${path}.arrows[${i}]: unknown box`);
+    });
+  };
+  const sequence = (value: Data, path: string) => {
+    const actors = list(value.actors, `${path}.actors`, 2, 4);
+    actors.forEach((actor, i) => text(actor, `${path}.actors[${i}]`, 12));
+    const exists = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < actors.length;
+    list(value.messages, `${path}.messages`, 1, 7).forEach((message, i) => {
+      const item = message as Data;
+      text(item.label, `${path}.messages[${i}].label`, 14);
+      if (!exists(item.from) || !exists(item.to) || item.from === item.to) {
+        errors.push(`${path}.messages[${i}]: needs two different actors`);
+      }
+    });
+  };
+  const drawing = (value: unknown, path: string) => {
+    if (isObject(value) && value.kind === 'c4') c4(value, path);
+    else if (isObject(value) && value.kind === 'sequence') sequence(value, path);
+    else cluster(value, path);
   };
 
   const screens = list(section.screens, 'screens', 5, 10);
@@ -58,10 +88,11 @@ export function validateSection(section: unknown): string[] {
       if (screen.drawing !== undefined) drawing(screen.drawing, `${path}.drawing`);
     } else if (screen.type === 'guess' || screen.type === 'decide') {
       question(screen.question, `${path}.question`);
+      if (screen.drawing !== undefined) drawing(screen.drawing, `${path}.drawing`);
     } else if (screen.type === 'simulator') {
       if (!isObject(screen.scenario)) return errors.push(`${path}.scenario: missing scenario`);
       text(screen.scenario.task, `${path}.scenario.task`);
-      drawing(screen.scenario, `${path}.scenario`);
+      cluster(screen.scenario, `${path}.scenario`);
     } else errors.push(`${path}.type: unknown`);
   });
 

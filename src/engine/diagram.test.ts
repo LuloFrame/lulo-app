@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { cluster } from './diagram.ts';
+import { c4, cluster } from './diagram.ts';
 
 const servers = (diagram: ReturnType<typeof cluster>) => diagram.layers.at(-1)!;
 
@@ -54,4 +54,13 @@ test('a shared store adds one place every server reads', () => {
   const shared = cluster({ ...base, view: 'shared-session' });
   assert.equal(shared.layers.length, 4);
   assert.equal(shared.links.filter((link) => link.to === 'sessions').length, 3);
+});
+
+test('a C4 drawing keeps its boxes still and shows what each is built with', () => {
+  const diagram = c4({
+    rows: [[{ id: 'api', icon: 'server', name: 'API', tech: 'Node.js' }]],
+    arrows: [],
+  });
+  assert.equal(diagram.still, true);
+  assert.equal(diagram.layers[0][0].detail, '[Node.js]');
 });

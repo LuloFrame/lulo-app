@@ -35,6 +35,17 @@ test('rejects an incomplete or badly written section', () => {
   ]);
 });
 
+test('checks the arrows of a C4 drawing and the actors of a sequence', () => {
+  const box = { id: 'api', icon: 'server', name: 'API', tech: 'Node.js' };
+  const c4 = { kind: 'c4', rows: [[box], [{ ...box, id: 'db' }]], arrows: [{ from: 'api', to: 'no', label: 'lee' }] };
+  const sequence = { kind: 'sequence', actors: ['Ana', 'API'], messages: [{ from: 0, to: 0, label: 'hola' }] };
+  const screens = [{ ...screen('problem'), drawing: c4 }, { ...decide, drawing: sequence }, decide, screen('how'), screen('bridge')];
+  assert.deepEqual(validateSection({ ...ready, screens }), [
+    'screens[0].drawing.arrows[0]: unknown box',
+    'screens[1].drawing.messages[0]: needs two different actors',
+  ]);
+});
+
 test('every section file is valid and belongs to one topic', () => {
   for (const course of readdirSync(courses)) {
     const files = readdirSync(new URL(`${course}/`, courses)).filter((file) => file !== 'course.json');

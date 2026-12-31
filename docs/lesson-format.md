@@ -15,14 +15,16 @@ With `status: "ready"` it also needs `screens`, 5 to 10 of them, and may have `d
 | `type`      | Fields                                   |
 |-------------|------------------------------------------|
 | `text`      | `role`, `body`, optional `drawing`       |
-| `guess`     | `question`                               |
-| `decide`    | `question`                               |
+| `guess`     | `question`, optional `drawing`           |
+| `decide`    | `question`, optional `drawing`           |
 | `simulator` | `scenario`: `task`, `trafficRps`, `servers`, `capacityRps`, optional `capacities`, `sessions` |
 
 - `role` is `problem`, `analogy`, `how`, `tradeoff` or `bridge`.
 - The first screen is the `problem` and the last one the `bridge`.
 - Exactly 2 `decide` screens.
-- `drawing` has `trafficRps`, `capacityRps`, `servers`, optional `down`, `capacities`, `connections` (one value per server) and `view` (`entry`, `turns`, `health`, `weights`, `connections`, `local-session` or `shared-session`).
+- A cluster `drawing` has `trafficRps`, `capacityRps`, `servers`, optional `down`, `capacities`, `connections` (one value per server) and `view` (`entry`, `turns`, `health`, `weights`, `connections`, `local-session` or `shared-session`).
+- A `drawing` with `kind: "c4"` has `rows` of boxes (`id`, `icon`, `name`, `tech`), `arrows` (`from`, `to`, `label`) and an optional `frame` (`label`, `from`, `to` rows) for a deployment node. Every arrow is labelled.
+- A `drawing` with `kind: "sequence"` has 2 to 4 `actors` and 1 to 7 `messages` (`from`, `to` as actor positions, `label`, optional `reply`).
 - A simulator with `capacities` compares round robin with weights; with `sessions: true`, where to keep the session. Otherwise the reader adds and shuts down servers.
 - `deepDive` has 1 to 4 `cards` and an `interview` question.
 
