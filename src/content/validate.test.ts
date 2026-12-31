@@ -35,6 +35,11 @@ test('rejects an incomplete or badly written section', () => {
   ]);
 });
 
+test('a challenge asks for more decisions', () => {
+  assert.deepEqual(validateSection({ ...ready, challenge: true }), ['screens: a challenge needs 3 to 6 decide questions']);
+  assert.deepEqual(validateSection({ ...ready, challenge: true, screens: [...ready.screens.slice(0, 2), decide, decide, decide, screen('bridge')] }), []);
+});
+
 test('checks the arrows of a C4 drawing and the actors of a sequence', () => {
   const box = { id: 'api', icon: 'server', name: 'API', tech: 'Node.js' };
   const c4 = { kind: 'c4', rows: [[box], [{ ...box, id: 'db' }]], arrows: [{ from: 'api', to: 'no', label: 'lee' }] };

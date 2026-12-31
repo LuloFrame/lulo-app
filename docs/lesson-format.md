@@ -21,7 +21,7 @@ With `status: "ready"` it also needs `screens`, 5 to 10 of them, and may have `d
 
 - `role` is `problem`, `analogy`, `how`, `tradeoff` or `bridge`.
 - The first screen is the `problem` and the last one the `bridge`.
-- Exactly 2 `decide` screens.
+- Exactly 2 `decide` screens, or 3 to 6 in a topic's final case (`challenge: true`).
 - A cluster `drawing` has `trafficRps`, `capacityRps`, `servers`, optional `down`, `capacities`, `connections` (one value per server) and `view` (`entry`, `turns`, `health`, `weights`, `connections`, `local-session` or `shared-session`).
 - A `drawing` with `kind: "c4"` has `rows` of boxes (`id`, `icon`, `name`, `tech`), `arrows` (`from`, `to`, `label`) and an optional `frame` (`label`, `from`, `to` rows) for a deployment node. Every arrow is labelled.
 - A `drawing` with `kind: "sequence"` has 2 to 4 `actors` and 1 to 7 `messages` (`from`, `to` as actor positions, `label`, optional `reply`).

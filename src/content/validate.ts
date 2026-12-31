@@ -100,9 +100,10 @@ export function validateSection(section: unknown): string[] {
     const [first, last] = [screens[0], screens[screens.length - 1]] as Data[];
     if (first?.role !== 'problem') errors.push('screens: the first one is the problem');
     if (last?.role !== 'bridge') errors.push('screens: the last one is the bridge');
-    if (screens.filter((screen) => (screen as Data)?.type === 'decide').length !== 2) {
-      errors.push('screens: needs exactly 2 decide questions');
-    }
+    const decides = screens.filter((screen) => (screen as Data)?.type === 'decide').length;
+    if (section.challenge === true) {
+      if (decides < 3 || decides > 6) errors.push('screens: a challenge needs 3 to 6 decide questions');
+    } else if (decides !== 2) errors.push('screens: needs exactly 2 decide questions');
   }
 
   if (section.deepDive !== undefined) {
