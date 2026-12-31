@@ -19,9 +19,11 @@ type Props = {
   lesson: SectionBody;
   renderSimulator: (scenario: Simulator) => ReactNode;
   onDone: () => void;
+  /** Called once, on reaching the last screen. */
+  onComplete: (correct: number, total: number) => void;
 };
 
-export function LessonPlayer({ lesson, renderSimulator, onDone }: Props) {
+export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Props) {
   const wide = useWide();
   const steps = toSteps(lesson);
   const [index, setIndex] = useState(0);
@@ -31,6 +33,11 @@ export function LessonPlayer({ lesson, renderSimulator, onDone }: Props) {
   const waiting = step.kind === 'question' && answers[index] === undefined;
   const right = steps.filter((item, i) => item.kind === 'question' && answers[i] === item.question.answer).length;
   const total = steps.filter((item) => item.kind === 'question').length;
+
+  const forward = () => {
+    if (index === steps.length - 2) onComplete(right, total);
+    setIndex(index + 1);
+  };
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -95,7 +102,7 @@ export function LessonPlayer({ lesson, renderSimulator, onDone }: Props) {
         <Animated.View entering={FadeInDown.duration(300)} style={[styles.column, wide && styles.wideColumn, styles.footer]}>
           {index > 0 && !last && <Button label="Atrás" variant="secondary" onPress={() => setIndex(index - 1)} />}
           <View style={styles.next}>
-            <Button label={last ? 'Terminar' : 'Continuar'} onPress={last ? onDone : () => setIndex(index + 1)} />
+            <Button label={last ? 'Terminar' : 'Continuar'} onPress={last ? onDone : forward} />
           </View>
         </Animated.View>
       )}

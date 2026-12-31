@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ActivityGrid } from '@/features/profile/ActivityGrid';
-import { sampleProfile } from '@/features/profile/sample';
+import { stats } from '@/engine/progress';
+import { useProgress } from '@/lib/progress';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Sheet } from '@/ui/Sheet';
@@ -11,7 +12,10 @@ import { colors, radius, spacing, text } from '@/ui/theme';
 const DAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 export function StreakCard({ onPressToday }: { onPressToday: () => void }) {
-  const { streakDays, bestStreakDays, week } = sampleProfile;
+  const { streak, best, week, activeToday } = stats(useProgress(), new Date());
+  const action = activeToday
+    ? 'Hoy ya cuenta. Haz otra si quieres'
+    : `Completa 1 lección hoy para asegurar el día ${streak + 1}`;
   const [open, setOpen] = useState(false);
 
   return (
@@ -23,9 +27,9 @@ export function StreakCard({ onPressToday }: { onPressToday: () => void }) {
         </View>
         <View style={styles.row}>
           <Text style={text.body}>
-            <Text style={text.title}>{streakDays}</Text> días seguidos
+            <Text style={text.title}>{streak}</Text> {streak === 1 ? 'día seguido' : 'días seguidos'}
           </Text>
-          <Text style={text.heading}>{bestStreakDays} días</Text>
+          <Text style={text.heading}>{best} {best === 1 ? 'día' : 'días'}</Text>
         </View>
       </Pressable>
       <View style={[styles.row, styles.week]}>
@@ -41,11 +45,11 @@ export function StreakCard({ onPressToday }: { onPressToday: () => void }) {
       <Pressable accessibilityRole="button" onPress={() => setOpen(true)} hitSlop={12}>
         <Text style={styles.link}>Ver historial</Text>
       </Pressable>
-      <Button label={`Completa 1 lección hoy para asegurar el día ${streakDays + 1}`} onPress={onPressToday} />
+      <Button label={action} onPress={onPressToday} />
 
       <Sheet title="Registro de racha" visible={open} onClose={() => setOpen(false)}>
         <Text style={text.body}>
-          Racha actual: {streakDays} días. Mejor racha: {bestStreakDays} días.
+          Racha actual en días: {streak}. Mejor racha: {best}.
         </Text>
         <Text style={text.body}>Cada día con al menos una lección completada mantiene tu racha.</Text>
         <ActivityGrid />
