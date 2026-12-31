@@ -15,7 +15,7 @@ export type DiagramNode = {
 export type Link = { from: string; to: string; label?: string; turn?: { index: number; of: number } };
 
 /** What a drawing of a cluster is explaining. Without a view it shows load. */
-export type ClusterView = 'entry' | 'turns' | 'health' | 'weights' | 'connections';
+export type ClusterView = 'entry' | 'turns' | 'health' | 'weights' | 'connections' | 'local-session' | 'shared-session';
 
 /** Rows of nodes, from the user (top) to the data (bottom). */
 export type Diagram = { layers: DiagramNode[][]; links: Link[] };
@@ -78,6 +78,8 @@ export function cluster({
       health: '¿sigues vivo?',
       weights: 'con pesos',
       connections: 'menos conexiones',
+      'local-session': 'por turnos',
+      'shared-session': 'por turnos',
     }[view];
     nodes.forEach((node, i) => {
       delete node.load;
@@ -95,9 +97,24 @@ export function cluster({
     });
   }
 
+  // You logged in on server 1 and your next request lands on server 2.
+  if (view === 'local-session') {
+    nodes.forEach((node, i) => {
+      node.detail = ['tiene tu sesión', 'no te conoce'][i];
+      node.status = i === 1 ? 'busy' : undefined;
+    });
+  }
+  const store: DiagramNode[] = [];
+  if (view === 'shared-session') {
+    store.push({ id: 'sessions', kind: 'database', label: 'Sesiones', detail: 'tu sesión', status: 'ok' });
+    nodes.forEach((node, i) => (node.detail = i === 1 ? 'la consulta ✓' : undefined));
+  }
+  const rows = balanced ? [[users], [balancer], nodes] : [[users], nodes];
+
   return {
-    layers: balanced ? [[users], [balancer], nodes] : [[users], nodes],
+    layers: store.length ? [...rows, store] : rows,
     links: [
+      ...store.flatMap((to) => nodes.map((node) => ({ from: node.id, to: to.id }))),
       ...(balanced ? [{ from: 'users', to: 'balancer', label: view ? undefined : `${trafficRps} rps` }] : []),
       ...nodes.map((node, i) => ({
         from: source,

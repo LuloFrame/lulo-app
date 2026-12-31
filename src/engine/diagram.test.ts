@@ -47,3 +47,11 @@ test('taking turns without health checks still sends requests to a fallen server
   assert.equal(servers(drawing)[2].detail, 'da error');
   assert.ok(drawing.links.find((link) => link.to === 'server-3')?.turn);
 });
+
+test('a shared store adds one place every server reads', () => {
+  const base = { trafficRps: 180, capacityRps: 100, servers: 3 };
+  assert.equal(servers(cluster({ ...base, view: 'local-session' }))[1].detail, 'no te conoce');
+  const shared = cluster({ ...base, view: 'shared-session' });
+  assert.equal(shared.layers.length, 4);
+  assert.equal(shared.links.filter((link) => link.to === 'sessions').length, 3);
+});

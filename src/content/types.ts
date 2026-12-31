@@ -14,6 +14,8 @@ export type Simulator = {
   capacityRps: number;
   /** Servers of different sizes: the reader compares ways of splitting the traffic. */
   capacities?: number[];
+  /** The reader compares where to keep the session. */
+  sessions?: boolean;
 };
 
 /** Servers drawn for a screen; `down` lists fallen ones, starting at 0. */
@@ -22,7 +24,7 @@ export type ClusterSpec = {
   capacityRps: number;
   servers: number;
   down?: number[];
-  view?: 'entry' | 'turns' | 'health' | 'weights' | 'connections';
+  view?: 'entry' | 'turns' | 'health' | 'weights' | 'connections' | 'local-session' | 'shared-session';
   capacities?: number[];
   connections?: number[];
 };

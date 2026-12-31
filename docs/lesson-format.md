@@ -17,13 +17,13 @@ With `status: "ready"` it also needs `screens`, 5 to 10 of them, and may have `d
 | `text`      | `role`, `body`, optional `drawing`       |
 | `guess`     | `question`                               |
 | `decide`    | `question`                               |
-| `simulator` | `scenario`: `task`, `trafficRps`, `servers`, `capacityRps`, optional `capacities` |
+| `simulator` | `scenario`: `task`, `trafficRps`, `servers`, `capacityRps`, optional `capacities`, `sessions` |
 
 - `role` is `problem`, `analogy`, `how`, `tradeoff` or `bridge`.
 - The first screen is the `problem` and the last one the `bridge`.
 - Exactly 2 `decide` screens.
-- `drawing` has `trafficRps`, `capacityRps`, `servers`, optional `down`, `capacities`, `connections` (one value per server) and `view` (`entry`, `turns`, `health`, `weights` or `connections`).
-- A simulator with `capacities` compares round robin with weights; without it, the reader adds and shuts down servers.
+- `drawing` has `trafficRps`, `capacityRps`, `servers`, optional `down`, `capacities`, `connections` (one value per server) and `view` (`entry`, `turns`, `health`, `weights`, `connections`, `local-session` or `shared-session`).
+- A simulator with `capacities` compares round robin with weights; with `sessions: true`, where to keep the session. Otherwise the reader adds and shuts down servers.
 - `deepDive` has 1 to 4 `cards` and an `interview` question.
 
 A question is `prompt`, 2 to 4 `options`, `answer` (index, starting at 0) and `why`.
