@@ -11,6 +11,45 @@ import { useWide } from '@/ui/useWide';
 const MAX_SERVERS = 4;
 
 export function Simulator({ scenario }: { scenario: Scenario }) {
+  return scenario.sessions ? <Sessions scenario={scenario} /> : <Traffic scenario={scenario} />;
+}
+
+function Sessions({ scenario }: { scenario: Scenario }) {
+  const wide = useWide();
+  const { task, trafficRps, capacityRps, servers } = scenario;
+  const [shared, setShared] = useState(false);
+  const [message, color] = shared
+    ? ['El servidor 2 la consulta: sigues dentro.', colors.good]
+    : ['El servidor 2 no te conoce: te pide entrar otra vez.', colors.warn];
+  const view = shared ? 'shared-session' : 'local-session';
+
+  return (
+    <View style={[styles.simulator, wide && styles.wide]}>
+      <View style={[styles.stage, wide && styles.half]}>
+        <Diagram diagram={cluster({ trafficRps, capacityRps, servers, view })} description={message} />
+      </View>
+      <View style={[styles.controls, wide && styles.half]}>
+        <Text style={text.body}>{task}</Text>
+        <Text accessibilityLiveRegion="polite" style={[text.heading, { color }]}>
+          {message}
+        </Text>
+        <View style={styles.row}>
+          {[false, true].map((option) => (
+            <View key={String(option)} style={styles.toggle}>
+              <Button
+                variant={shared === option ? 'primary' : 'secondary'}
+                label={option ? 'Compartida' : 'En el servidor'}
+                onPress={() => setShared(option)}
+              />
+            </View>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function Traffic({ scenario }: { scenario: Scenario }) {
   const wide = useWide();
   const { task, trafficRps, capacityRps, capacities } = scenario;
   const [weighted, setWeighted] = useState(false);

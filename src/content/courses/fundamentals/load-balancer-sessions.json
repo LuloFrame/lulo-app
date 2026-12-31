@@ -1,6 +1,94 @@
 {
   "id": "load-balancer-sessions",
-  "status": "draft",
+  "status": "ready",
   "title": "Sesiones y costo",
-  "summary": "Dónde guardar la sesión y cuándo no usarlo."
+  "summary": "Dónde guardar la sesión y cuándo no usarlo.",
+  "screens": [
+    {
+      "type": "text",
+      "role": "problem",
+      "body": "Entraste a tu cuenta en el servidor 1. Tu siguiente clic cae en el 2, que no te conoce.",
+      "drawing": {
+        "trafficRps": 180,
+        "capacityRps": 100,
+        "servers": 3,
+        "view": "local-session"
+      }
+    },
+    {
+      "type": "guess",
+      "question": {
+        "prompt": "¿Dónde guardarías la sesión del usuario?",
+        "options": [
+          "En cada servidor",
+          "En un lugar que todos consulten",
+          "En el balanceador"
+        ],
+        "answer": 1,
+        "why": "Si todos pueden leerla, da igual qué servidor te atienda."
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Almacén compartido: la sesión vive fuera de los servidores, por ejemplo en Redis.",
+      "drawing": {
+        "trafficRps": 180,
+        "capacityRps": 100,
+        "servers": 3,
+        "view": "shared-session"
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Otra opción, sticky sessions: siempre vas al mismo servidor. Si ese se cae, pierdes la sesión."
+    },
+    {
+      "type": "simulator",
+      "scenario": {
+        "task": "Iniciaste sesión en el servidor 1. ¿Dónde vive tu sesión?",
+        "sessions": true,
+        "trafficRps": 180,
+        "capacityRps": 100,
+        "servers": 3
+      }
+    },
+    {
+      "type": "text",
+      "role": "tradeoff",
+      "body": "El almacén compartido es otra pieza que pagar y cuidar. Si se cae, nadie puede entrar."
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Tu app tiene 20 usuarios y un solo servidor casi vacío. ¿Pones un balanceador?",
+        "options": [
+          "Todavía no",
+          "Sí, siempre",
+          "Sí, con tres servidores"
+        ],
+        "answer": 0,
+        "why": "Es costo y complejidad sin problema que resolver. Ponlo cuando no puedas caerte o no alcance."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Usas sticky sessions y se cae un servidor. ¿Qué les pasa a sus usuarios?",
+        "options": [
+          "Nada cambia",
+          "Pierden la sesión",
+          "Toda la app se cae"
+        ],
+        "answer": 1,
+        "why": "Su sesión vivía solo en ese servidor. El balanceador los manda a otro que no los conoce."
+      }
+    },
+    {
+      "type": "text",
+      "role": "bridge",
+      "body": "Ya sabes usar un balanceador. Ahora toca dibujarlo como se hace en el trabajo."
+    }
+  ]
 }

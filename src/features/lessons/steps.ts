@@ -20,7 +20,7 @@ function toStep(screen: Screen): Step {
     case 'text':
       return { kind: 'text', ...TEXT[screen.role], body: screen.body, drawing: screen.drawing };
     case 'simulator':
-      return { kind: 'simulator', label: screen.scenario.capacities ? 'COMPARA' : 'ROMPE EL SISTEMA', scenario: screen.scenario };
+      return { kind: 'simulator', label: screen.scenario.capacities || screen.scenario.sessions ? 'COMPARA' : 'ROMPE EL SISTEMA', scenario: screen.scenario };
     default:
       return { kind: 'question', label: screen.type === 'guess' ? 'ADIVINA' : 'DECIDE', question: screen.question };
   }
