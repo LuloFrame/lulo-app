@@ -53,6 +53,8 @@ export type Screen =
   | { type: 'simulator'; scenario: Simulator };
 
 export type SectionBody = {
+  /** A topic's final case: more decisions than a normal section. */
+  challenge?: boolean;
   screens: Screen[];
   deepDive?: { cards: string[]; interview: string };
 };

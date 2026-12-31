@@ -11,7 +11,8 @@
         "load-balancer-routing",
         "load-balancer-failures",
         "load-balancer-sessions",
-        "load-balancer-diagrams"
+        "load-balancer-diagrams",
+        "load-balancer-challenge"
       ]
     },
     {

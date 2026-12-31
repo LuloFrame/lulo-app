@@ -1,4 +1,5 @@
 import course from './courses/fundamentals/course.json';
+import challenge from './courses/fundamentals/load-balancer-challenge.json';
 import diagrams from './courses/fundamentals/load-balancer-diagrams.json';
 import failures from './courses/fundamentals/load-balancer-failures.json';
 import problem from './courses/fundamentals/load-balancer-problem.json';
@@ -9,4 +10,4 @@ import type { Section, Topic } from './types';
 export const topics: Topic[] = course.topics;
 
 // The cast is safe because validate.test.ts checks every file.
-export const sections = [problem, routing, failures, sessions, diagrams] as Section[];
+export const sections = [problem, routing, failures, sessions, diagrams, challenge] as Section[];

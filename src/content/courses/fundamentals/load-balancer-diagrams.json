@@ -280,7 +280,7 @@
     {
       "type": "text",
       "role": "bridge",
-      "body": "En tu despliegue hay un solo balanceador. Si se cae, nadie entra. Eso se llama disponibilidad y es el siguiente tema."
+      "body": "En tu despliegue hay un solo balanceador. Si se cae, nadie entra. Antes de resolverlo, pon a prueba todo en el reto."
     }
   ]
 }

@@ -1,0 +1,160 @@
+{
+  "id": "load-balancer-challenge",
+  "status": "ready",
+  "challenge": true,
+  "title": "Reto: día de ofertas",
+  "summary": "Prepara tu tienda para una venta grande.",
+  "screens": [
+    {
+      "type": "text",
+      "role": "problem",
+      "body": "Mañana hay día de ofertas. Llegarán 290 peticiones por segundo y tienes dos servidores de 100.",
+      "drawing": {
+        "trafficRps": 290,
+        "capacityRps": 100,
+        "servers": 2
+      }
+    },
+    {
+      "type": "simulator",
+      "scenario": {
+        "task": "Haz que aguante las 290 peticiones aunque se caiga un servidor.",
+        "trafficRps": 290,
+        "servers": 2,
+        "capacityRps": 100
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "¿Cuántos servidores de 100 necesitas para 290 peticiones y aguantar una caída?",
+        "options": [
+          "Tres",
+          "Cuatro",
+          "Dos"
+        ],
+        "answer": 1,
+        "why": "Tres alcanzan justo. El cuarto cubre al que se caiga."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Comprar tarda 8 segundos y ver un producto 100 milisegundos. Los servidores son iguales. ¿Cómo repartes?",
+        "options": [
+          "Por turnos",
+          "Menos conexiones",
+          "Todo a uno y el resto de reserva"
+        ],
+        "answer": 1,
+        "why": "Algunas peticiones tardan mucho. Contar las que siguen en curso evita amontonarlas."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "En plena venta, un servidor sigue encendido pero ya no puede cobrar. ¿Qué lo saca del reparto?",
+        "options": [
+          "Un health check que pruebe el pago",
+          "Un ping a la máquina",
+          "Nada, hay que esperar"
+        ],
+        "answer": 0,
+        "why": "La máquina responde, pero la app no. El health check debe probar lo que importa."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "El carrito vive en la memoria de cada servidor. Se cae uno. ¿Qué pasa?",
+        "options": [
+          "Se pierden carritos: van en un almacén compartido",
+          "Nada: el balanceador los copia",
+          "Nada: los otros los recuerdan"
+        ],
+        "answer": 0,
+        "why": "Solo ese servidor los conocía. Fuera de los servidores, cualquiera puede leerlos."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Antes de la venta revisas el despliegue. ¿Cuál de estas piezas, si cae sola, deja a todos fuera?",
+        "options": [
+          "API 1",
+          "El balanceador",
+          "API 2"
+        ],
+        "answer": 1,
+        "why": "Las API tienen copia. El balanceador es uno solo: un punto único de falla."
+      },
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "user",
+              "icon": "users",
+              "name": "Usuario",
+              "tech": "Persona"
+            }
+          ],
+          [
+            {
+              "id": "lb",
+              "icon": "balancer",
+              "name": "Balanceador",
+              "tech": "Nginx"
+            }
+          ],
+          [
+            {
+              "id": "api1",
+              "icon": "server",
+              "name": "API 1",
+              "tech": "Node.js"
+            },
+            {
+              "id": "api2",
+              "icon": "server",
+              "name": "API 2",
+              "tech": "Node.js"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "user",
+            "to": "lb",
+            "label": "HTTPS"
+          },
+          {
+            "from": "lb",
+            "to": "api1",
+            "label": "HTTP"
+          },
+          {
+            "from": "lb",
+            "to": "api2",
+            "label": "HTTP"
+          }
+        ],
+        "frame": {
+          "label": "Producción",
+          "from": 1,
+          "to": 2
+        }
+      }
+    },
+    {
+      "type": "text",
+      "role": "tradeoff",
+      "body": "Cuatro servidores cuestan el doble que dos. Cuando pase la venta, apaga los que sobren, sin quedarte sin margen."
+    },
+    {
+      "type": "text",
+      "role": "bridge",
+      "body": "Tu tienda aguantó. Queda un riesgo: que se caiga el balanceador. Eso es alta disponibilidad, el siguiente tema."
+    }
+  ]
+}
