@@ -50,3 +50,12 @@ Code and Git conventions: [CLAUDE.md](CLAUDE.md).
 5. Review, streak and profile.
 
 Accounts, leagues and payments are out of the MVP. App Store release waits for an Apple developer account.
+
+## Android test build
+
+Builds an installable APK in the Expo cloud. It needs a free Expo account.
+
+```
+npx eas-cli@latest login
+npx eas-cli@latest build -p android --profile preview
+```
