@@ -27,6 +27,12 @@
       "expo-status-bar",
       "expo-font"
     ],
-    "scheme": "lulo"
+    "scheme": "lulo",
+    "owner": "juanpacols-team",
+    "extra": {
+      "eas": {
+        "projectId": "f21e2e8e-ec00-46de-b6ba-4771244f16b0"
+      }
+    }
   }
 }
