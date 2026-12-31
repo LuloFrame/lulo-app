@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { sections } from '@/content';
+import { useProgress } from '@/lib/progress';
 import { TopicList } from '@/features/lessons/TopicList';
 import { MasteryCard } from '@/features/profile/MasteryCard';
 import { ProfileHeader } from '@/features/profile/ProfileHeader';
@@ -12,6 +13,9 @@ import { useWide, WIDE_WIDTH } from '@/ui/useWide';
 
 export default function HomeScreen() {
   const wide = useWide();
+  const done = useProgress().sections;
+  const ready = sections.filter((section) => section.status === 'ready');
+  const next = ready.find((section) => !done[section.id]) ?? ready[0];
   return (
     <SafeAreaView style={styles.screen}>
       <Stack.Screen options={{ title: 'Lulo', headerShown: false }} />
@@ -19,7 +23,7 @@ export default function HomeScreen() {
         {/* Two columns on a computer: your progress on the left, what to learn on the right. */}
         <View style={[styles.column, wide && styles.side]}>
           <ProfileHeader />
-          <StreakCard onPressToday={() => router.push(`/lesson/${sections[0].id}`)} />
+          <StreakCard onPressToday={() => router.push(`/lesson/${next.id}`)} />
           <MasteryCard />
         </View>
         <View style={[styles.column, wide && styles.main]}>

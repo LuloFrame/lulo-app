@@ -1,20 +1,24 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { levels } from '@/features/profile/levels';
-import { sampleProfile } from '@/features/profile/sample';
+import { stats } from '@/engine/progress';
+import { levelFor, levels } from '@/features/profile/levels';
 import { Stamp } from '@/features/profile/Stamp';
+import { useProgress } from '@/lib/progress';
 import { Card } from '@/ui/Card';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { Sheet } from '@/ui/Sheet';
 import { colors, radius, spacing, text } from '@/ui/theme';
 
 export function MasteryCard() {
-  const { level, coursesCompleted } = sampleProfile;
+  const { completed } = stats(useProgress(), new Date());
+  const level = levelFor(completed);
   const current = levels[level - 1];
   const next = levels[level];
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState(level - 1);
+  const [picked, setSelected] = useState<number | null>(null);
+  // Until a tab is picked, show the current level, which arrives after loading.
+  const selected = picked ?? level - 1;
   const shown = levels[selected];
 
   return (
@@ -35,9 +39,9 @@ export function MasteryCard() {
           {next && (
             <>
               <Text style={text.label}>
-                SIGUIENTE: {next.name.toUpperCase()} · {coursesCompleted}/{next.courses}
+                SIGUIENTE: {next.name.toUpperCase()} · {completed}/{next.sections} SECCIONES
               </Text>
-              <ProgressBar value={coursesCompleted / next.courses} color={current.color} />
+              <ProgressBar value={completed / next.sections} color={current.color} />
             </>
           )}
         </View>
@@ -60,7 +64,7 @@ export function MasteryCard() {
         <View style={styles.preview}>
           <Stamp level={shown} size={150} edge={colors.surface} />
           <Text style={text.heading}>{shown.name}</Text>
-          <Text style={text.label}>{selected < level ? 'DESBLOQUEADA' : `REQUIERE ${shown.courses} CURSOS`}</Text>
+          <Text style={text.label}>{selected < level ? 'DESBLOQUEADA' : `REQUIERE ${shown.sections} SECCIONES`}</Text>
           <Text style={text.body}>{shown.description}</Text>
         </View>
       </Sheet>

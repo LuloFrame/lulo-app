@@ -4,6 +4,7 @@ import { Text } from 'react-native';
 import { sections } from '@/content';
 import { LessonPlayer } from '@/features/lessons/LessonPlayer';
 import { Simulator } from '@/features/simulator/Simulator';
+import { recordSection } from '@/lib/progress';
 import { spacing, text } from '@/ui/theme';
 
 export default function LessonScreen() {
@@ -20,6 +21,7 @@ export default function LessonScreen() {
       <LessonPlayer
         lesson={section}
         renderSimulator={(scenario) => <Simulator scenario={scenario} />}
+        onComplete={(correct, total) => recordSection(section.id, correct, total)}
         onDone={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       />
     </>
