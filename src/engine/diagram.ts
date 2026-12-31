@@ -82,7 +82,7 @@ export function cluster({
     nodes.forEach((node, i) => {
       delete node.load;
       if (view === 'entry') Object.assign(node, { detail: undefined, status: undefined });
-      if (view === 'turns') node.detail = `${i + 1}ª y ${i + 1 + servers}ª`;
+      if (view === 'turns') node.detail = node.status === 'down' ? 'da error' : `${i + 1}ª y ${i + 1 + servers}ª`;
       if (view === 'health') node.detail = node.status === 'down' ? 'no responde' : 'responde ✓';
       if (view === 'weights') node.detail = `peso ${Math.round(capacityOf(i) / capacityRps)}`;
     });

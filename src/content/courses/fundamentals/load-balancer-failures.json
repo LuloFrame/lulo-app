@@ -1,6 +1,107 @@
 {
   "id": "load-balancer-failures",
-  "status": "draft",
+  "status": "ready",
   "title": "Cuando algo falla",
-  "summary": "Health checks y capacidad de sobra."
+  "summary": "Health checks y capacidad de sobra.",
+  "screens": [
+    {
+      "type": "text",
+      "role": "problem",
+      "body": "Se cayó un servidor y nadie avisó. Le siguen llegando 1 de cada 3 peticiones, y esas fallan.",
+      "drawing": {
+        "trafficRps": 180,
+        "capacityRps": 100,
+        "servers": 3,
+        "down": [
+          2
+        ],
+        "view": "turns"
+      }
+    },
+    {
+      "type": "guess",
+      "question": {
+        "prompt": "¿Cómo se entera el balanceador de que un servidor se cayó?",
+        "options": [
+          "El usuario le avisa",
+          "Le pregunta cada pocos segundos",
+          "Alguien lo revisa a mano"
+        ],
+        "answer": 1,
+        "why": "El balanceador pregunta solo, todo el tiempo. Nadie tiene que estar mirando."
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Health check: le pregunta a cada servidor si está bien. Al que falla varias veces, lo saca hasta que vuelva.",
+      "drawing": {
+        "trafficRps": 180,
+        "capacityRps": 100,
+        "servers": 3,
+        "down": [
+          2
+        ],
+        "view": "health"
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Sacarlo no basta. Su tráfico pasa a los demás y, si iban llenos, se saturan en cadena.",
+      "drawing": {
+        "trafficRps": 270,
+        "capacityRps": 100,
+        "servers": 3,
+        "down": [
+          2
+        ]
+      }
+    },
+    {
+      "type": "simulator",
+      "scenario": {
+        "task": "Hora pico: 270 peticiones. Haz que la app aguante aunque se caiga un servidor.",
+        "trafficRps": 270,
+        "servers": 3,
+        "capacityRps": 100
+      }
+    },
+    {
+      "type": "text",
+      "role": "tradeoff",
+      "body": "El servidor de sobra se paga aunque casi nunca haga falta. Es el precio de aguantar una caída."
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Tienes 4 servidores de 100 y llegan 320 peticiones. Se cae uno. ¿Qué pasa?",
+        "options": [
+          "Nada, sobra capacidad",
+          "Los tres que quedan se saturan",
+          "La app se apaga de inmediato"
+        ],
+        "answer": 1,
+        "why": "Quedan 300 de capacidad para 320 peticiones. Para aguantar la caída hacía falta un quinto."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "El health check solo mira que la máquina esté encendida, pero la app se colgó. ¿Qué pasa?",
+        "options": [
+          "La saca del reparto",
+          "Le sigue mandando peticiones",
+          "Reinicia la app"
+        ],
+        "answer": 1,
+        "why": "Para él todo está bien. El health check debe probar la app, no solo la máquina."
+      }
+    },
+    {
+      "type": "text",
+      "role": "bridge",
+      "body": "Ya aguantas una caída. Pero si alguien había iniciado sesión en ese servidor, ¿qué le pasa?"
+    }
+  ]
 }

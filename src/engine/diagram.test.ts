@@ -41,3 +41,9 @@ test('the weights view is drawn with the weighted split', () => {
   const drawing = cluster({ trafficRps: 360, capacityRps: 100, servers: 3, capacities: [200, 100, 100], view: 'weights' });
   assert.deepEqual(servers(drawing).map((node) => node.status), ['ok', 'ok', 'ok']);
 });
+
+test('taking turns without health checks still sends requests to a fallen server', () => {
+  const drawing = cluster({ trafficRps: 180, capacityRps: 100, servers: 3, down: [2], view: 'turns' });
+  assert.equal(servers(drawing)[2].detail, 'da error');
+  assert.ok(drawing.links.find((link) => link.to === 'server-3')?.turn);
+});
