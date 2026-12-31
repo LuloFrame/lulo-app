@@ -1,9 +1,9 @@
-import type { ClusterSpec, Question, Screen, SectionBody, Simulator } from '@/content/types';
+import type { DrawingSpec, Question, Screen, SectionBody, Simulator } from '@/content/types';
 import type { GlyphName } from '@/features/lessons/Glyph';
 
 export type Step =
-  | { kind: 'text'; label: string; body: string; drawing?: ClusterSpec; glyph?: GlyphName }
-  | { kind: 'question'; label: string; question: Question }
+  | { kind: 'text'; label: string; body: string; drawing?: DrawingSpec; glyph?: GlyphName }
+  | { kind: 'question'; label: string; question: Question; drawing?: DrawingSpec }
   | { kind: 'simulator'; label: string; scenario: Simulator }
   | { kind: 'done'; label: string };
 
@@ -22,7 +22,7 @@ function toStep(screen: Screen): Step {
     case 'simulator':
       return { kind: 'simulator', label: screen.scenario.capacities || screen.scenario.sessions ? 'COMPARA' : 'ROMPE EL SISTEMA', scenario: screen.scenario };
     default:
-      return { kind: 'question', label: screen.type === 'guess' ? 'ADIVINA' : 'DECIDE', question: screen.question };
+      return { kind: 'question', label: screen.type === 'guess' ? 'ADIVINA' : 'DECIDE', question: screen.question, drawing: screen.drawing };
   }
 }
 

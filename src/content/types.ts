@@ -29,9 +29,27 @@ export type ClusterSpec = {
   connections?: number[];
 };
 
+/** A C4 drawing: rows of boxes and one-way labelled arrows. */
+export type C4Spec = {
+  kind: 'c4';
+  rows: { id: string; icon: 'users' | 'balancer' | 'server' | 'database' | 'cache'; name: string; tech: string }[][];
+  arrows: { from: string; to: string; label: string }[];
+  /** Where the boxes run (a deployment node), around rows `from` to `to`. */
+  frame?: { label: string; from: number; to: number };
+};
+
+/** A sequence diagram; `from` and `to` are positions in `actors`. */
+export type SequenceSpec = {
+  kind: 'sequence';
+  actors: string[];
+  messages: { from: number; to: number; label: string; reply?: boolean }[];
+};
+
+export type DrawingSpec = ClusterSpec | C4Spec | SequenceSpec;
+
 export type Screen =
-  | { type: 'text'; role: 'problem' | 'analogy' | 'how' | 'tradeoff' | 'bridge'; body: string; drawing?: ClusterSpec }
-  | { type: 'guess' | 'decide'; question: Question }
+  | { type: 'text'; role: 'problem' | 'analogy' | 'how' | 'tradeoff' | 'bridge'; body: string; drawing?: DrawingSpec }
+  | { type: 'guess' | 'decide'; question: Question; drawing?: DrawingSpec }
   | { type: 'simulator'; scenario: Simulator };
 
 export type SectionBody = {

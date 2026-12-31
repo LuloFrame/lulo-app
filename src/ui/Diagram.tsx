@@ -161,6 +161,19 @@ function Node({ node }: { node: Box }) {
   );
 }
 
+function Frame({ frame: { label, from, to } }: { frame: NonNullable<Spec['frame']> }) {
+  const y = 4 + from * (NODE_HEIGHT + ROW_GAP) - 18;
+  const height = (to - from) * (NODE_HEIGHT + ROW_GAP) + NODE_HEIGHT + 26;
+  return (
+    <G>
+      <Rect x={2} y={y} width={WIDTH - 4} height={height} rx={18} fill="none" stroke={colors.paper} strokeDasharray="6 5" />
+      <SvgText x={14} y={y + 14} fill={colors.muted} fontSize={10} fontFamily={fonts.mono}>
+        {label}
+      </SvgText>
+    </G>
+  );
+}
+
 export function Diagram({ diagram, description }: { diagram: Spec; description: string }) {
   const boxes = layout(diagram);
   const byId = new Map(boxes.map((box) => [box.id, box]));
@@ -176,6 +189,7 @@ export function Diagram({ diagram, description }: { diagram: Spec; description: 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={description} style={{ width: '100%', aspectRatio: WIDTH / height }}>
       <Svg width="100%" height="100%" viewBox={`0 0 ${WIDTH} ${height}`}>
+        {diagram.frame && <Frame frame={diagram.frame} />}
         {diagram.links.map((link) => {
           const from = byId.get(link.from);
           const to = byId.get(link.to);
@@ -197,6 +211,9 @@ export function Diagram({ diagram, description }: { diagram: Spec; description: 
           const y2 = to.y;
           const color = to.status ? STATUS[to.status] : colors.muted;
           const bend = (y2 - y1) / 2;
+          // In a model each label goes on the outer side of its line, so two never collide.
+          const leftSide = diagram.still && x1 + x2 < WIDTH;
+          const labelX = (x1 + x2) / 2 + (leftSide ? -8 : 8);
           return (
             <G key={`${link.from}-${link.to}`} opacity={to.status === 'down' ? 0.45 : 1}>
               <Path
@@ -208,12 +225,12 @@ export function Diagram({ diagram, description }: { diagram: Spec; description: 
               />
               <Path d={`M${x2 - 5} ${y2 - 8}L${x2} ${y2 - 1}L${x2 + 5} ${y2 - 8}Z`} fill={color} />
               {link.turn && <TurnPacket curve={{ x1, y1, x2, y2: y2 - 5 }} turn={link.turn} clock={clock} color={color} />}
-              {!turns && to.status !== 'down' &&
+              {!turns && !diagram.still && to.status !== 'down' &&
                 (to.status === 'busy' ? [0, 0.25, 0.5, 0.75] : [0, 0.5]).map((phase) => (
                   <Packet key={phase} curve={{ x1, y1, x2, y2: y2 - 5 }} phase={phase} clock={clock} color={color} />
                 ))}
               {link.label && (
-                <SvgText x={(x1 + x2) / 2 + 8} y={y1 + bend + 3} fill={colors.muted} fontSize={10} fontFamily={fonts.mono}>
+                <SvgText x={labelX} y={y1 + bend + 3} fill={colors.muted} fontSize={10} fontFamily={fonts.mono} textAnchor={leftSide ? 'end' : 'start'}>
                   {link.label}
                 </SvgText>
               )}

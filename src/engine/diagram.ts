@@ -18,7 +18,30 @@ export type Link = { from: string; to: string; label?: string; turn?: { index: n
 export type ClusterView = 'entry' | 'turns' | 'health' | 'weights' | 'connections' | 'local-session' | 'shared-session';
 
 /** Rows of nodes, from the user (top) to the data (bottom). */
-export type Diagram = { layers: DiagramNode[][]; links: Link[] };
+export type Diagram = {
+  layers: DiagramNode[][];
+  links: Link[];
+  /** A model to read, not traffic: no moving requests. */
+  still?: boolean;
+  /** A box around rows `from` to `to`. */
+  frame?: { label: string; from: number; to: number };
+};
+
+type Model = {
+  rows: { id: string; icon: NodeKind; name: string; tech: string }[][];
+  arrows: Link[];
+  frame?: Diagram['frame'];
+};
+
+/** A C4 drawing: every box says what it is built with, every arrow what it does. */
+export function c4({ rows, arrows, frame }: Model): Diagram {
+  return {
+    layers: rows.map((row) => row.map(({ id, icon, name, tech }) => ({ id, kind: icon, label: name, detail: `[${tech}]` }))),
+    links: arrows,
+    frame,
+    still: true,
+  };
+}
 
 export function statusFor(load: number): Status {
   return load > 1 ? 'busy' : 'ok';
