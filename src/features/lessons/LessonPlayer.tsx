@@ -83,19 +83,28 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
           {/* Beside a drawing the label stays with its title instead of at the top of the columns. */}
           {wide && !(step.kind === 'text' && step.drawing) && label}
           {step.kind === 'text' && (
-            // The drawing goes first so it holds still while the words under it change.
-            <View style={[styles.textStep, wide && step.drawing && styles.split]}>
+            // On a phone the picture takes the free room and the words sit above the buttons.
+            <View style={[styles.textStep, wide ? step.drawing && styles.split : styles.grow]}>
               {step.drawing && (
-                <Animated.View
-                  entering={FadeInDown.duration(500)}
-                  style={[styles.panel, wide && styles.widePanel]}
-                >
-                  <Drawing spec={step.drawing} description={step.body.replaceAll('*', '')} />
-                </Animated.View>
+                <View style={wide ? styles.widePanelBox : styles.hero}>
+                  <Animated.View entering={FadeInDown.duration(500)} style={[styles.panel, wide && styles.widePanel]}>
+                    <Drawing spec={step.drawing} description={step.body.replaceAll('*', '')} />
+                  </Animated.View>
+                </View>
               )}
-              <View key={index} style={[styles.words, wide && step.drawing && styles.half]}>
+              {!wide && step.glyph && (
+                <View key={`glyph-${index}`} style={styles.hero}>
+                  <Glyph name={step.glyph} />
+                </View>
+              )}
+              {/* A fixed floor under a drawing, so it does not shift between screens. */}
+              <View key={index} style={[styles.words, wide ? step.drawing && styles.half : step.drawing && styles.caption]}>
                 {wide && step.drawing && label}
-                {step.glyph && <Glyph name={step.glyph} />}
+                {wide && step.glyph && (
+                  <View style={styles.start}>
+                    <Glyph name={step.glyph} />
+                  </View>
+                )}
                 <Headline body={step.body} />
               </View>
               {step.config && <ConfigDemo variants={step.config} />}
@@ -103,13 +112,13 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
           )}
           {step.kind === 'question' && (
             // Like the text steps: the drawing sits beside the question on a computer.
-            <View style={[styles.textStep, wide && step.drawing && styles.split]}>
+            <View style={[styles.textStep, wide ? step.drawing && styles.split : styles.grow]}>
               {step.drawing && (
-                <View style={[styles.panel, styles.questionPanel, wide && styles.widePanel]}>
+                <View style={[styles.panel, styles.questionPanel, wide && styles.widePanel, wide && styles.half]}>
                   <Drawing spec={step.drawing} description={step.question.prompt} />
                 </View>
               )}
-              <View style={wide && step.drawing && styles.half}>
+              <View style={wide ? step.drawing && styles.half : styles.grow}>
                 <QuestionCard
                   question={step.question}
                   chosen={answers[index] ?? null}
@@ -128,7 +137,9 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
           {step.kind === 'simulator' && renderSimulator(step.scenario)}
           {step.kind === 'done' && (
             <>
-              <Glyph name="done" />
+              <View style={!wide && styles.hero}>
+                <Glyph name="done" />
+              </View>
               <Headline body={`Buen trabajo. Acertaste ${right} de ${total} preguntas.`} />
             </>
           )}
@@ -156,8 +167,13 @@ const styles = StyleSheet.create({
   split: { flexDirection: 'row-reverse', alignItems: 'center', gap: 48 },
   words: { gap: spacing.md },
   half: { flex: 1 },
+  grow: { flexGrow: 1 },
+  hero: { flexGrow: 1, justifyContent: 'center' },
+  caption: { minHeight: 170 },
+  start: { alignSelf: 'flex-start' },
+  widePanelBox: { flex: 1, maxWidth: 480 },
   questionPanel: { maxWidth: 300 },
-  widePanel: { flex: 1, maxWidth: 480, padding: spacing.lg },
+  widePanel: { maxWidth: '100%', padding: spacing.lg },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.md },
   close: { color: colors.muted, fontSize: 18 },
   progress: { flex: 1 },

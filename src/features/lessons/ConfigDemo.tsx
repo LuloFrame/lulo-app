@@ -25,8 +25,8 @@ export function ConfigDemo({ variants }: { variants: ConfigVariant[] }) {
   };
 
   return (
-    <View style={[styles.demo, wide && styles.wide]}>
-      <View style={[styles.stage, wide && styles.half]}>
+    <View style={[styles.demo, wide ? styles.wide : styles.grow]}>
+      <View style={[styles.stage, wide ? styles.half : styles.hero]}>
         <Diagram diagram={diagram} description={code.join(' ')} />
       </View>
       <View style={[styles.side, wide && styles.half]}>
@@ -54,6 +54,8 @@ const styles = StyleSheet.create({
   demo: { gap: spacing.md, width: '100%' },
   wide: { flexDirection: 'row', alignItems: 'center', gap: 48 },
   half: { flex: 1 },
+  grow: { flexGrow: 1 },
+  hero: { flexGrow: 1, justifyContent: 'center' },
   stage: { width: '100%', maxWidth: 320, alignSelf: 'center' },
   side: { gap: spacing.sm },
   code: { padding: spacing.sm, borderRadius: 16, borderWidth: 1, borderColor: colors.raised, backgroundColor: '#16161e' },

@@ -24,8 +24,8 @@ function Sessions({ scenario }: { scenario: Scenario }) {
   const view = shared ? 'shared-session' : 'local-session';
 
   return (
-    <View style={[styles.simulator, wide && styles.wide]}>
-      <View style={[styles.stage, wide && styles.half]}>
+    <View style={[styles.simulator, wide ? styles.wide : styles.grow]}>
+      <View style={[styles.stage, wide ? styles.half : styles.hero]}>
         <Diagram diagram={cluster({ trafficRps, capacityRps, servers, view })} description={message} />
       </View>
       <View style={[styles.controls, wide && styles.half]}>
@@ -75,8 +75,8 @@ function Traffic({ scenario }: { scenario: Scenario }) {
     setDown((current) => (current.includes(index) ? current.filter((i) => i !== index) : [...current, index]));
 
   return (
-    <View style={[styles.simulator, wide && styles.wide]}>
-      <View style={[styles.stage, wide && styles.half]}>
+    <View style={[styles.simulator, wide ? styles.wide : styles.grow]}>
+      <View style={[styles.stage, wide ? styles.half : styles.hero]}>
         <Diagram diagram={drawing} description={message} />
       </View>
       <View style={[styles.controls, wide && styles.half]}>
@@ -121,6 +121,8 @@ const styles = StyleSheet.create({
   simulator: { gap: spacing.md, width: '100%' },
   wide: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 48 },
   stage: { width: '100%' },
+  grow: { flexGrow: 1 },
+  hero: { flexGrow: 1, justifyContent: 'center' },
   controls: { gap: spacing.sm },
   half: { flex: 1, maxWidth: 440 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
