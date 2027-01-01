@@ -1,0 +1,314 @@
+{
+  "id": "availability-failover",
+  "status": "ready",
+  "title": "Réplicas y failover",
+  "summary": "Una copia de tu base de datos, lista para tomar el mando.",
+  "screens": [
+    {
+      "type": "text",
+      "role": "problem",
+      "body": "Se daña tu única base de datos. Montar otra te toma 3 horas y, mientras tanto, tus 3 servidores sanos no registran ni una venta.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "api",
+              "icon": "server",
+              "name": "Tus API",
+              "tech": "Node.js · 3 copias"
+            }
+          ],
+          [
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Base de datos",
+              "tech": "PostgreSQL",
+              "down": true
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "api",
+            "to": "db",
+            "label": "no responde"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Ten una segunda base copiando todo. La primaria (primary) recibe los cambios y se los envía a la *réplica* (replica), que los repite en el mismo orden y queda lista.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "api",
+              "icon": "server",
+              "name": "Tus API",
+              "tech": "Node.js · 3 copias"
+            }
+          ],
+          [
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Primaria",
+              "tech": "PostgreSQL"
+            }
+          ],
+          [
+            {
+              "id": "db2",
+              "icon": "database",
+              "name": "Réplica",
+              "tech": "PostgreSQL · copia"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "api",
+            "to": "db",
+            "label": "escribe"
+          },
+          {
+            "from": "db",
+            "to": "db2",
+            "label": "copia cambios"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "La copia llega un poco después. Ese *atraso* (replication lag) suele ser menor a un segundo, pero crece si la réplica no da abasto. Si la primaria muere, lo que no alcanzó a enviar puede perderse.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "api",
+              "icon": "server",
+              "name": "Tus API",
+              "tech": "Node.js · 3 copias"
+            }
+          ],
+          [
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Primaria",
+              "tech": "PostgreSQL"
+            }
+          ],
+          [
+            {
+              "id": "db2",
+              "icon": "database",
+              "name": "Réplica",
+              "tech": "va 1 s atrás"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "api",
+            "to": "db",
+            "label": "escribe"
+          },
+          {
+            "from": "db",
+            "to": "db2",
+            "label": "copia con atraso"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Si la primaria cae, la réplica toma su lugar. La *promueves* a primaria y la app pasa a escribirle. Ese relevo se llama failover y lo hace una persona o un programa vigilante.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "api",
+              "icon": "server",
+              "name": "Tus API",
+              "tech": "Node.js · 3 copias"
+            }
+          ],
+          [
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Base 1",
+              "tech": "caída",
+              "down": true
+            },
+            {
+              "id": "db2",
+              "icon": "database",
+              "name": "Base 2",
+              "tech": "nueva primaria"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "api",
+            "to": "db",
+            "label": "no responde"
+          },
+          {
+            "from": "api",
+            "to": "db2",
+            "label": "escribe"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "¿Y si la primaria no murió y solo falló la red? Al promover quedan *dos primarias*, cada una con ventas distintas (split brain). Por eso, antes hay que impedir que la vieja siga escribiendo.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "a1",
+              "icon": "server",
+              "name": "API 1",
+              "tech": "Node.js"
+            },
+            {
+              "id": "a2",
+              "icon": "server",
+              "name": "API 2",
+              "tech": "Node.js"
+            }
+          ],
+          [
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Base 1",
+              "tech": "cree mandar"
+            },
+            {
+              "id": "db2",
+              "icon": "database",
+              "name": "Base 2",
+              "tech": "promovida"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "a1",
+            "to": "db",
+            "label": "venta de Ana"
+          },
+          {
+            "from": "a2",
+            "to": "db2",
+            "label": "venta de Leo"
+          }
+        ]
+      }
+    },
+    {
+      "type": "order",
+      "exercise": {
+        "prompt": "La primaria dejó de responder. Ordena el failover.",
+        "actors": [
+          "Vigilante",
+          "Primaria",
+          "Réplica",
+          "API"
+        ],
+        "steps": [
+          {
+            "from": 0,
+            "to": 1,
+            "label": "¿sigues ahí?",
+            "text": "El vigilante ve que la primaria no responde"
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "label": "aislar",
+            "text": "Se asegura de que la vieja ya no pueda escribir"
+          },
+          {
+            "from": 0,
+            "to": 2,
+            "label": "promover",
+            "text": "Convierte la réplica en la nueva primaria"
+          },
+          {
+            "from": 0,
+            "to": 3,
+            "label": "nueva base",
+            "text": "Le indica a la API dónde escribir ahora"
+          },
+          {
+            "from": 3,
+            "to": 2,
+            "label": "guarda venta",
+            "text": "La API guarda la siguiente venta en la nueva"
+          }
+        ],
+        "why": "Primero se aísla la vieja y solo después se promueve. Así nunca hay dos bases recibiendo ventas."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "La primaria se daña cuando la réplica iba 2 segundos atrás, y promueves la réplica. ¿Qué pasa con las ventas de esos 2 segundos?",
+        "options": [
+          "La réplica las recupera al ser promovida",
+          "La API las repite sola en la nueva base",
+          "Pueden faltar en la nueva primaria"
+        ],
+        "answer": 2,
+        "why": "Nunca llegaron a la copia y promover no las inventa. Quizá sigan en el disco viejo, pero la nueva primaria no las tiene."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "El vigilante no logra hablar con la primaria, pero los clientes aún compran en ella. ¿Qué haces antes de promover la réplica?",
+        "options": [
+          "Impedir que la vieja siga escribiendo",
+          "Nada: al promover, la vieja se apaga sola",
+          "Dejar que ambas vendan y unirlas luego"
+        ],
+        "answer": 0,
+        "why": "Promover no le avisa a la vieja. Si las dos guardan ventas, quedan dos historias distintas que cuesta mucho juntar."
+      }
+    },
+    {
+      "type": "text",
+      "role": "bridge",
+      "body": "Ya tienes repuesto para lo que se cae del todo. ¿Y si el servicio de pagos no se cae, sino que tarda 30 segundos en responder cada vez?"
+    }
+  ],
+  "deepDive": {
+    "cards": [
+      "Con replicación *síncrona*, la primaria confirma la venta solo cuando la réplica ya la guardó en disco. Pierdes menos, pero cada venta tarda más: al menos un viaje de ida y vuelta.",
+      "El riesgo: si la réplica síncrona se cae y no hay otra que la reemplace, las ventas pueden quedarse esperando sin confirmarse. Decides qué te duele más: frenar o perder datos.",
+      "En 2018, GitHub perdió una conexión 43 segundos y terminó con cambios en un centro de datos que no estaban en el otro. Puso primero los datos y estuvo más de 24 horas funcionando a medias.",
+      "Después del failover quedas con una sola base. Hay que crear otra réplica, quizá sobre la antigua primaria, antes de que llegue la siguiente falla."
+    ],
+    "interview": "¿Cuánto esperarías sin respuesta antes de hacer failover automático? Explica qué arriesgas si esperas muy poco y si esperas demasiado."
+  }
+}

@@ -28,8 +28,8 @@ too, so nothing may be wrong in order to be simple.
 - Aim for 8 or 9 screens. The parts in teaching-style.md are a guide: use the ones the topic
   plan calls for.
 - Title and summary are in Spanish, even though the plan is in English.
-- The first sentence of a body is shown as a large title and the rest below it. Keep it short,
-  and do not put a period followed by a space inside it, as in "p. m.".
+- The first sentence of a body is shown as a large title and the rest below it. Keep it under
+  about 60 characters, and do not put ". ", "? " or "! " inside it, as in "p. m.".
 - A "how" screen shows no icon: without a drawing it is a mostly empty screen. Give every
   "how" screen a drawing, or report which idea has no drawing that fits.
 - To make a drawing change while it stays on screen, use consecutive text screens that each
@@ -54,7 +54,8 @@ too, so nothing may be wrong in order to be simple.
 - Bars: amounts to compare at a glance, such as time down per year or before and after.
 - Sequence: who says what to whom, in order. Also the basis of an "order" exercise.
 - Arrows must not cross, or their labels print on top of each other. Arrows between boxes of the
-  same row show no label. The tests catch neither.
+  same row show no label, so put two boxes in
+  different rows when the label matters. The tests catch neither.
 - Under a question, use at most 3 rows, so the explanation of the answer fits on the screen.
 - Labels are short. The limits are enforced in src/content/validate.ts: read it before drawing.
 - If a drawing type cannot show the idea, say so in your report. Do not bend it.
