@@ -3,6 +3,8 @@ export type Progress = {
   sections: Record<string, { correct: number; total: number }>;
   /** Sections finished per day, keyed YYYY-MM-DD. */
   days: Record<string, number>;
+  /** Rounds of the daily challenge per day. Missing in progress saved before it existed. */
+  challenges?: Record<string, number>;
 };
 
 export const emptyProgress: Progress = { sections: {}, days: {} };
@@ -19,12 +21,22 @@ export function complete(progress: Progress, id: string, correct: number, total:
   const key = keyOf(dayOf(date));
   const best = Math.max(correct, progress.sections[id]?.correct ?? 0);
   return {
+    ...progress,
     sections: { ...progress.sections, [id]: { correct: best, total } },
     days: { ...progress.days, [key]: (progress.days[key] ?? 0) + 1 },
   };
 }
 
-export function stats({ sections, days }: Progress, date: Date) {
+export function completeDaily(progress: Progress, date: Date): Progress {
+  const key = keyOf(dayOf(date));
+  return {
+    ...progress,
+    days: { ...progress.days, [key]: (progress.days[key] ?? 0) + 1 },
+    challenges: { ...progress.challenges, [key]: (progress.challenges?.[key] ?? 0) + 1 },
+  };
+}
+
+export function stats({ sections, days, challenges = {} }: Progress, date: Date) {
   const today = dayOf(date);
   const active = (day: number) => (days[keyOf(day)] ?? 0) > 0;
 
@@ -49,8 +61,9 @@ export function stats({ sections, days }: Progress, date: Date) {
     /** Monday to Sunday of the current week. */
     week: Array.from({ length: 7 }, (_, i) => active(mondayOf(today) + i * DAY_MS)),
     completed: results.length,
-    // Repeating a section adds nothing, so XP cannot be farmed.
-    xp: results.reduce((sum, result) => sum + 100 + result.correct * 10, 0),
+    challengeToday: (challenges[keyOf(today)] ?? 0) > 0,
+    // Repeating a section or a challenge the same day adds nothing, so XP cannot be farmed.
+    xp: results.reduce((sum, result) => sum + 100 + result.correct * 10, 0) + Object.keys(challenges).length * 20,
   };
 }
 

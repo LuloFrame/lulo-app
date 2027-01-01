@@ -39,6 +39,6 @@ export function toSteps({ screens, deepDive }: SectionBody): Step[] {
           { kind: 'text', label: 'PREGUNTA DE ENTREVISTA', body: deepDive.interview, glyph: 'interview' } as Step,
         ]
       : []),
-    { kind: 'done', label: 'SECCIÓN COMPLETADA' },
+    { kind: 'done', label: 'COMPLETADO' },
   ];
 }
