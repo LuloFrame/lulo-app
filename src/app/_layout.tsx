@@ -24,7 +24,9 @@ export default function RootLayout() {
           headerTitleStyle: { fontFamily: fonts.semibold },
           contentStyle: { backgroundColor: colors.bg },
         }}
-      />
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Inicio' }} />
+      </Stack>
     </>
   );
 }

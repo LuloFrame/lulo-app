@@ -1,14 +1,18 @@
 import { Text, View } from 'react-native';
 
-import { stats } from '@/engine/progress';
+import { dateKey, stats } from '@/engine/progress';
 import { useProgress } from '@/lib/progress';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { spacing, text } from '@/ui/theme';
 
 /** The one clear thing to do each day. */
-export function DailyCard({ due, onStart }: { due: number; onStart: () => void }) {
-  const { challengeToday } = stats(useProgress(), new Date());
+export function DailyCard({ onStart }: { onStart: () => void }) {
+  const progress = useProgress();
+  const now = new Date();
+  const { challengeToday } = stats(progress, now);
+  // Questions whose review day has arrived.
+  const due = Object.values(progress.reviews ?? {}).filter((review) => review.due <= dateKey(now)).length;
 
   return (
     <Card>
