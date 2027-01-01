@@ -25,7 +25,14 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#7aa2f7"
+        }
+      ]
     ],
     "scheme": "lulo",
     "owner": "juanpacols-team",
