@@ -72,9 +72,18 @@ export function validateSection(section: unknown): string[] {
       }
     });
   };
+  const bars = (value: Data, path: string) => {
+    list(value.bars, `${path}.bars`, 2, 4).forEach((bar, i) => {
+      const item = bar as Data;
+      text(item.label, `${path}.bars[${i}].label`, 18);
+      text(item.text, `${path}.bars[${i}].text`, 14);
+      if (!((item.value as number) > 0)) errors.push(`${path}.bars[${i}].value: must be above 0`);
+    });
+  };
   const drawing = (value: unknown, path: string) => {
     if (isObject(value) && value.kind === 'c4') c4(value, path);
     else if (isObject(value) && value.kind === 'sequence') sequence(value, path);
+    else if (isObject(value) && value.kind === 'bars') bars(value, path);
     else cluster(value, path);
   };
 

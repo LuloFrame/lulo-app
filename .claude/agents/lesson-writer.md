@@ -49,8 +49,9 @@ too, so nothing may be wrong in order to be simple.
 ## Drawings
 
 - Cluster: one balancer and equal or weighted servers. Use it to show load and fallen servers.
-- C4: any other system, such as a database and its replica, or two zones. A box cannot be shown
-  as fallen: say it in its "tech" label and on the arrow, and mention it in your report.
+- C4: any other system, such as a fallen balancer ("down": true on the box), a database and its
+  replica, or two zones.
+- Bars: amounts to compare at a glance, such as time down per year or before and after.
 - Sequence: who says what to whom, in order. Also the basis of an "order" exercise.
 - Labels are short. The limits are enforced in src/content/validate.ts: read it before drawing.
 - If a drawing type cannot show the idea, say so in your report. Do not bend it.
