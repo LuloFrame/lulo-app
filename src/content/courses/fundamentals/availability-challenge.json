@@ -1,0 +1,211 @@
+{
+  "id": "availability-challenge",
+  "status": "ready",
+  "challenge": true,
+  "title": "Reto: día de pagos",
+  "summary": "Se cae una zona entera en tu día de más ventas.",
+  "screens": [
+    {
+      "type": "text",
+      "role": "problem",
+      "body": "Es quincena y se cae la zona A. Llegan 500 peticiones por segundo. Tus 3 API de la zona B, de 100 cada una, aguantan 300: las otras 200 no se atienden.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "lba",
+              "icon": "balancer",
+              "name": "Balanceador A",
+              "tech": "Nginx · caído",
+              "down": true
+            },
+            {
+              "id": "lbb",
+              "icon": "balancer",
+              "name": "Balanceador B",
+              "tech": "Nginx"
+            }
+          ],
+          [
+            {
+              "id": "a",
+              "icon": "server",
+              "name": "API en zona A",
+              "tech": "3 · sin luz",
+              "down": true
+            },
+            {
+              "id": "b",
+              "icon": "server",
+              "name": "API en zona B",
+              "tech": "3 · hasta 300"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "lba",
+            "to": "a",
+            "label": "HTTP"
+          },
+          {
+            "from": "lbb",
+            "to": "b",
+            "label": "500 por s"
+          }
+        ]
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Para la próxima quincena: 500 peticiones por segundo, 2 zonas y API de 100 cada una. ¿Cuántas pones como mínimo en cada zona?",
+        "options": [
+          "3: entre las dos zonas suman 600",
+          "5: una zona sola puede con todo",
+          "10: así sobra aunque crezca"
+        ],
+        "answer": 1,
+        "why": "Si cae una zona, la otra recibe las 500 sola y necesita 5 API. Las 600 que suman 3 y 3 solo existen con ambas zonas en pie."
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Cada zona debe poder *sola* con todo. Ten las 5 API encendidas antes: en plena falla quizá no puedas crear más. Y la réplica de B debe aguantar lo mismo que la primaria.",
+      "drawing": {
+        "kind": "bars",
+        "bars": [
+          {
+            "label": "Llegan",
+            "value": 500,
+            "text": "500 por s"
+          },
+          {
+            "label": "Zona con 3 API",
+            "value": 300,
+            "text": "300 por s",
+            "bad": true
+          },
+          {
+            "label": "Zona con 5 API",
+            "value": 500,
+            "text": "500 por s"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "tradeoff",
+      "body": "Son 10 API para una carga que 5 atienden. Pagas el doble como seguro contra una zona caída. Y 5 es lo justo: si llegan más de 500, ya no alcanzan."
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "La primaria estaba en la zona A y no responde. La réplica de B iba 1 segundo atrás. ¿Cómo vuelves a vender?",
+        "options": [
+          "Restauro en B el respaldo de anoche",
+          "Espero a que la zona A regrese",
+          "Aíslo la vieja y promuevo la réplica"
+        ],
+        "answer": 2,
+        "why": "Con la réplica pierdes cerca de 1 segundo; con el respaldo, todo el día. Y aísla primero: la zona A puede estar incomunicada, no apagada, y quedarías con dos primarias."
+      }
+    },
+    {
+      "type": "order",
+      "exercise": {
+        "prompt": "Ya en la zona B, Leo paga y la respuesta se pierde. Ordena.",
+        "actors": [
+          "Leo",
+          "API B",
+          "Pagos"
+        ],
+        "steps": [
+          {
+            "from": 0,
+            "to": 1,
+            "label": "pagar",
+            "text": "Leo toca el botón de pagar"
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "label": "cobra L-42",
+            "text": "La API envía el cobro con la clave L-42"
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "label": "ok, se perdió",
+            "reply": true,
+            "text": "Pagos cobra, pero su respuesta no llega"
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "label": "cobra L-42",
+            "text": "Vence el timeout y la API reintenta con la misma clave"
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "label": "ya cobrado",
+            "reply": true,
+            "text": "Pagos reconoce la clave y no cobra otra vez"
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "label": "pagado",
+            "reply": true,
+            "text": "La API le confirma el pago a Leo"
+          }
+        ],
+        "why": "Con la misma clave puedes reintentar sin cobrarle dos veces a Leo, siempre que el servicio de pagos la admita."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Con las 5 API de B encendidas, llegan 650 peticiones por segundo y 150 son de recomendaciones. ¿Qué haces?",
+        "options": [
+          "Apago las recomendaciones un rato",
+          "Rechazo 150 peticiones al azar",
+          "Reintento las que no logren entrar"
+        ],
+        "answer": 0,
+        "why": "Sin recomendaciones quedan 500 y las 5 API alcanzan justo. Rechazar al azar tumba compras, y reintentar le suma carga a lo que ya está lleno."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Tu meta es 99,9% al año y ya llevabas 8 horas caídas. Hoy sumaste 30 minutos. ¿Cuánto margen te queda?",
+        "options": [
+          "Ninguno: ya la incumpliste",
+          "Unos 15 minutos",
+          "Casi 9 horas más"
+        ],
+        "answer": 1,
+        "why": "99,9% permite 8,76 horas al año, cerca de 8 horas y 45 minutos. Llevas 8 y media: otra caída larga y no cumples."
+      }
+    },
+    {
+      "type": "text",
+      "role": "bridge",
+      "body": "Ya sabes aguantar sin una zona. Pero puedes sumar más API, y la base que recibe las ventas sigue siendo una. ¿Qué haces cuando no da abasto? Eso sigue: bases de datos."
+    }
+  ],
+  "deepDive": {
+    "cards": [
+      "Con *3 zonas* puede salir más barato. Si cae una, las otras dos reparten las 500: bastan 3 API en cada una, 9 en total en vez de 10.",
+      "No dependas de crear nada en plena falla. Tener todo listo de antemano se llama *estabilidad estática* (static stability), y Amazon diseña así sus servicios entre zonas.",
+      "El DNS puede retirar la dirección caída. Pero quien la guardó la sigue usando un rato. Los balanceadores de AWS marcan esa dirección para guardarse 60 segundos (*TTL*).",
+      "Un plan sin ensayo es una suposición. Antes de la quincena, *apaga una zona* a propósito, en una hora tranquila y con cómo volver atrás. Mira qué falla y cuánto tardas."
+    ],
+    "interview": "Preparas una tienda en 2 zonas para su día de más ventas. ¿Qué capacidad pones en cada una, qué pasa al caer una y cómo lo pruebas antes?"
+  }
+}
