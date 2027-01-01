@@ -41,9 +41,11 @@ export function OrderCard({ exercise: { prompt, actors, steps, why }, solved, on
   };
 
   return (
-    <View style={[styles.card, wide && styles.wide]}>
-      <View style={[styles.stage, wide && styles.half]}>
-        <SequenceDiagram actors={actors} messages={steps.slice(0, placed)} rows={steps.length} description={prompt} />
+    <View style={[styles.card, wide ? styles.wide : styles.grow]}>
+      <View style={wide ? styles.half : styles.hero}>
+        <View style={styles.stage}>
+          <SequenceDiagram actors={actors} messages={steps.slice(0, placed)} rows={steps.length} description={prompt} />
+        </View>
       </View>
       <View style={[styles.choices, wide && styles.half]}>
         {/* The hint takes the prompt's place, so no step moves or falls off the screen. */}
@@ -78,6 +80,8 @@ const styles = StyleSheet.create({
   card: { gap: spacing.md, width: '100%' },
   wide: { flexDirection: 'row', alignItems: 'center', gap: 48 },
   half: { flex: 1 },
+  grow: { flexGrow: 1 },
+  hero: { flexGrow: 1, justifyContent: 'center' },
   stage: { borderRadius: radius.card, borderWidth: 1, borderColor: colors.raised, padding: spacing.sm, backgroundColor: '#1e2030' },
   choices: { gap: 6 },
   prompt: { ...text.heading, fontSize: 20, lineHeight: 26, minHeight: 52 },
