@@ -24,7 +24,8 @@ too, so nothing may be wrong in order to be simple.
 
 - Spanish from Colombia, addressed to "tú". Short sentences. One idea per screen.
 - Open with something that breaks, with a number. Close with the problem the next section solves.
-- Define a term in one sentence, only after the reader has seen why it is needed.
+- Define a term in one sentence, only after the reader has seen why it is needed, with the
+  English term in parentheses the first time.
 - Aim for 8 or 9 screens. The parts in teaching-style.md are a guide: use the ones the topic
   plan calls for.
 - Title and summary are in Spanish, even though the plan is in English.
@@ -57,7 +58,7 @@ too, so nothing may be wrong in order to be simple.
   same row show no label, so put two boxes in
   different rows when the label matters. The tests catch neither.
 - Under a question, use at most 3 rows, so the explanation of the answer fits on the screen.
-- Labels are short. The limits are enforced in src/content/validate.ts: read it before drawing.
+- Labels are short. An arrow label beside two boxes fits about 14 characters. The limits are enforced in src/content/validate.ts: read it before drawing.
 - If a drawing type cannot show the idea, say so in your report. Do not bend it.
 
 ## Facts
