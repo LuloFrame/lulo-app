@@ -22,7 +22,8 @@
       "sections": [
         "availability-problem",
         "availability-redundancy",
-        "availability-failover"
+        "availability-failover",
+        "availability-degradation"
       ]
     }
   ]

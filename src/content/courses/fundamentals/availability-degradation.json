@@ -1,0 +1,312 @@
+{
+  "id": "availability-degradation",
+  "status": "ready",
+  "title": "Fallas parciales",
+  "summary": "Cuando una parte tarda o falla, sin que se caiga toda tu tienda.",
+  "screens": [
+    {
+      "type": "text",
+      "role": "problem",
+      "body": "Pagos no se cayó: tarda 30 segundos. Entran 10 compras por segundo y tus API aguantan 300 peticiones abiertas. En 30 segundos se llenan y nadie puede ni ver productos.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "api",
+              "icon": "server",
+              "name": "Tus API",
+              "tech": "300 de 300 ocupadas"
+            }
+          ],
+          [
+            {
+              "id": "pay",
+              "icon": "server",
+              "name": "Pagos",
+              "tech": "tarda 30 s"
+            },
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Catálogo",
+              "tech": "PostgreSQL"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "api",
+            "to": "pay",
+            "label": "espera"
+          },
+          {
+            "from": "api",
+            "to": "db",
+            "label": "lee"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Ponle un límite a la espera. Un *timeout* es lo máximo que aguardas una respuesta: después cortas y muestras un error. Con 3 segundos, esas compras ocupan 30 cupos y no 300.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "api",
+              "icon": "server",
+              "name": "Tus API",
+              "tech": "30 de 300 ocupadas"
+            }
+          ],
+          [
+            {
+              "id": "pay",
+              "icon": "server",
+              "name": "Pagos",
+              "tech": "tarda 30 s"
+            },
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Catálogo",
+              "tech": "PostgreSQL"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "api",
+            "to": "pay",
+            "label": "corta a 3 s"
+          },
+          {
+            "from": "api",
+            "to": "db",
+            "label": "lee"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Muchas fallas duran poco: vuelve a intentar. Pocas veces y con *espera creciente* (backoff): 1 segundo, luego 2, más algo de azar para que no vuelvan todos juntos.",
+      "drawing": {
+        "kind": "sequence",
+        "actors": [
+          "Tus API",
+          "Envíos"
+        ],
+        "messages": [
+          {
+            "from": 0,
+            "to": 1,
+            "label": "intento 1"
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "label": "error",
+            "reply": true
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "label": "tras ~1 s"
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "label": "error",
+            "reply": true
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "label": "tras ~2 s"
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "label": "listo",
+            "reply": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Un timeout no dice si el cobro pasó. Reintentar a ciegas puede cobrarle dos veces a Ana. Envía siempre la misma *clave de idempotencia* (idempotency key): si Pagos la admite, sabe que es la misma compra.",
+      "drawing": {
+        "kind": "sequence",
+        "actors": [
+          "Tus API",
+          "Pagos"
+        ],
+        "messages": [
+          {
+            "from": 0,
+            "to": 1,
+            "label": "cobra a Ana"
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "label": "ok, se perdió",
+            "reply": true
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "label": "cobra a Ana"
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "label": "ok: ¿2 veces?",
+            "reply": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Si sigue fallando, deja de llamar. Un *circuit breaker* (cortacircuitos) es como el taco de la luz: tras muchos errores se abre y tu API falla al instante. Luego deja pasar pocas pruebas y, si salen bien, se cierra.",
+      "drawing": {
+        "kind": "sequence",
+        "actors": [
+          "Tus API",
+          "Breaker",
+          "Pagos"
+        ],
+        "messages": [
+          {
+            "from": 0,
+            "to": 1,
+            "label": "cobrar"
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "label": "error ya",
+            "reply": true
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "label": "cobrar"
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "label": "error ya",
+            "reply": true
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "label": "una prueba"
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "label": "ok",
+            "reply": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Tu tienda no tiene que caerse entera. *Degradar* (graceful degradation) es apagar o simplificar una parte para salvar el resto: sin pagos, la gente aún mira el catálogo y llena su carrito.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "api",
+              "icon": "server",
+              "name": "Tus API",
+              "tech": "sin cobrar"
+            }
+          ],
+          [
+            {
+              "id": "pay",
+              "icon": "server",
+              "name": "Pagos",
+              "tech": "en pausa",
+              "down": true
+            },
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Catálogo",
+              "tech": "PostgreSQL"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "api",
+            "to": "pay",
+            "label": "no llama"
+          },
+          {
+            "from": "api",
+            "to": "db",
+            "label": "lee"
+          }
+        ]
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "En plena venta, la base de datos va al límite y la tienda se arrastra. ¿Qué apagas primero?",
+        "options": [
+          "El carrito de compras",
+          "Las recomendaciones",
+          "El inicio de sesión"
+        ],
+        "answer": 1,
+        "why": "Sin recomendaciones se sigue comprando y la base descansa. Sin carrito o sin poder entrar, se pierden ventas."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "El servicio que calcula el precio del domicilio lleva 5 minutos sin responder. ¿Qué hace tu tienda?",
+        "options": [
+          "Reintenta en cada compra hasta que conteste",
+          "Espera sin límite antes de dejar pagar",
+          "Deja de llamarlo y cobra una tarifa fija"
+        ],
+        "answer": 2,
+        "why": "El circuit breaker evita esperar por algo que falla, y la tarifa fija deja vender. Insistir ocupa tus API y carga más al servicio."
+      }
+    },
+    {
+      "type": "text",
+      "role": "bridge",
+      "body": "Ya aguantas que una pieza falle o se ponga lenta. Pero todo vive en un mismo centro de datos. Si se queda sin luz, ¿qué queda de tu tienda?"
+    }
+  ],
+  "deepDive": {
+    "cards": [
+      "¿Cuánto esperar? Amazon parte de cuántos cortes por error acepta. Si es 1 de cada 1.000, mira el *percentil 99,9*: el tiempo en el que llegan 999 de cada 1.000 respuestas del otro servicio.",
+      "Reintentar en varias capas multiplica. Con 5 servicios en cadena y 3 intentos en cada uno, la base de datos puede recibir *243 veces* la carga. Reintenta en una sola capa.",
+      "Nginx, por defecto, pasa a otro servidor la petición que falla o no recibe respuesta. Un POST ya enviado no lo repite, salvo que actives *non_idempotent*: hacerlo puede duplicar un cobro.",
+      "El modo degradado que nunca usas suele fallar cuando lo necesitas. Google aconseja *ensayarlo* con frecuencia y tener cómo apagarlo rápido si se porta mal."
+    ],
+    "interview": "El proveedor de pagos está lento. ¿Qué timeout pones, cuántas veces reintentas y qué ve quien compra? Explica cada decisión."
+  }
+}
