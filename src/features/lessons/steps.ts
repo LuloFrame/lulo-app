@@ -1,9 +1,10 @@
-import type { DrawingSpec, Question, Screen, SectionBody, Simulator } from '@/content/types';
+import type { DrawingSpec, OrderExercise, Question, Screen, SectionBody, Simulator } from '@/content/types';
 import type { GlyphName } from '@/features/lessons/Glyph';
 
 export type Step =
   | { kind: 'text'; label: string; body: string; drawing?: DrawingSpec; glyph?: GlyphName }
   | { kind: 'question'; label: string; question: Question; drawing?: DrawingSpec }
+  | { kind: 'order'; label: string; exercise: OrderExercise }
   | { kind: 'simulator'; label: string; scenario: Simulator }
   | { kind: 'done'; label: string };
 
@@ -19,6 +20,8 @@ function toStep(screen: Screen): Step {
   switch (screen.type) {
     case 'text':
       return { kind: 'text', ...TEXT[screen.role], body: screen.body, drawing: screen.drawing };
+    case 'order':
+      return { kind: 'order', label: 'ORDENA', exercise: screen.exercise };
     case 'simulator':
       return { kind: 'simulator', label: screen.scenario.capacities || screen.scenario.sessions ? 'COMPARA' : 'ROMPE EL SISTEMA', scenario: screen.scenario };
     default:

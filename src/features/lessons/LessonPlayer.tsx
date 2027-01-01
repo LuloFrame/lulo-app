@@ -7,6 +7,7 @@ import type { SectionBody, Simulator } from '@/content/types';
 import { Drawing } from '@/features/lessons/Drawing';
 import { Glyph } from '@/features/lessons/Glyph';
 import { Headline } from '@/features/lessons/Headline';
+import { OrderCard } from '@/features/lessons/OrderCard';
 import { QuestionCard } from '@/features/lessons/QuestionCard';
 import { toSteps } from '@/features/lessons/steps';
 import { Button } from '@/ui/Button';
@@ -29,11 +30,14 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const step = steps[index];
   const last = index === steps.length - 1;
-  const waiting = step.kind === 'question' && answers[index] === undefined;
-  const right = steps.filter((item, i) => item.kind === 'question' && answers[i] === item.question.answer).length;
-  const total = steps.filter((item) => item.kind === 'question').length;
+  const waiting = (step.kind === 'question' || step.kind === 'order') && answers[index] === undefined;
+  // An ordering exercise is stored as 1 when solved without a wrong tap.
+  const right = steps.filter(
+    (item, i) => (item.kind === 'question' && answers[i] === item.question.answer) || (item.kind === 'order' && answers[i] === 1),
+  ).length;
+  const total = steps.filter((item) => item.kind === 'question' || item.kind === 'order').length;
   // On a computer a screen with something to look at uses two columns; the rest stay at reading width.
-  const two = step.kind === 'simulator' || ((step.kind === 'text' || step.kind === 'question') && step.drawing !== undefined);
+  const two = step.kind === 'simulator' || step.kind === 'order' || ((step.kind === 'text' || step.kind === 'question') && step.drawing !== undefined);
   const label = (
     <Animated.Text key={`label-${index}`} entering={FadeIn.duration(400)} style={[text.label, styles.label]}>
       {step.label}
@@ -104,6 +108,13 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
                 />
               </View>
             </View>
+          )}
+          {step.kind === 'order' && (
+            <OrderCard
+              exercise={step.exercise}
+              solved={answers[index] !== undefined}
+              onSolve={(clean) => setAnswers({ ...answers, [index]: clean ? 1 : 0 })}
+            />
           )}
           {step.kind === 'simulator' && renderSimulator(step.scenario)}
           {step.kind === 'done' && (

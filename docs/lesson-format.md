@@ -17,6 +17,7 @@ With `status: "ready"` it also needs `screens`, 5 to 10 of them, and may have `d
 | `text`      | `role`, `body`, optional `drawing`       |
 | `guess`     | `question`, optional `drawing`           |
 | `decide`    | `question`, optional `drawing`           |
+| `order`     | `exercise`: `prompt`, `actors`, `steps` (3 to 6 messages in the right order, each with a `text` up to 60), `why` |
 | `simulator` | `scenario`: `task`, `trafficRps`, `servers`, `capacityRps`, optional `capacities`, `sessions` |
 
 - `role` is `problem`, `analogy`, `how`, `tradeoff` or `bridge`.

@@ -47,9 +47,18 @@ export type SequenceSpec = {
 
 export type DrawingSpec = ClusterSpec | C4Spec | SequenceSpec;
 
+/** Tap the messages of a sequence in order. `steps` are written in the right order. */
+export type OrderExercise = {
+  prompt: string;
+  actors: string[];
+  steps: (SequenceSpec['messages'][number] & { text: string })[];
+  why: string;
+};
+
 export type Screen =
   | { type: 'text'; role: 'problem' | 'analogy' | 'how' | 'tradeoff' | 'bridge'; body: string; drawing?: DrawingSpec }
   | { type: 'guess' | 'decide'; question: Question; drawing?: DrawingSpec }
+  | { type: 'order'; exercise: OrderExercise }
   | { type: 'simulator'; scenario: Simulator };
 
 export type SectionBody = {

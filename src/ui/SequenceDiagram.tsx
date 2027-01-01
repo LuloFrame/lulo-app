@@ -31,13 +31,25 @@ function Packet({ x1, x2, y, index, of, clock }: { x1: number; x2: number; y: nu
 }
 
 /** A UML sequence diagram: time runs downward, solid lines ask and dashed lines answer. */
-export function SequenceDiagram({ actors, messages, description }: { actors: string[]; messages: Message[]; description: string }) {
+export function SequenceDiagram({
+  actors,
+  messages,
+  description,
+  rows = messages.length,
+}: {
+  actors: string[];
+  messages: Message[];
+  description: string;
+  /** Room for this many messages, so a diagram being built does not jump. */
+  rows?: number;
+}) {
   const lane = WIDTH / actors.length;
   const x = (actor: number) => lane * (actor + 0.5);
-  const height = HEAD + messages.length * ROW + 12;
+  const height = HEAD + rows * ROW + 12;
   const clock = useSharedValue(0);
   useEffect(() => {
     clock.value = 0;
+    if (messages.length === 0) return;
     clock.value = withRepeat(withTiming(1, { duration: messages.length * 900, easing: Easing.linear }), -1);
   }, [clock, messages.length]);
 

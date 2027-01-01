@@ -40,6 +40,13 @@ test('a challenge asks for more decisions', () => {
   assert.deepEqual(validateSection({ ...ready, challenge: true, screens: [...ready.screens.slice(0, 2), decide, decide, decide, screen('bridge')] }), []);
 });
 
+test('an exercise of ordering needs a text for every step', () => {
+  const step = { from: 0, to: 1, label: 'pide', text: 'Ana pide' };
+  const exercise = { prompt: 'Ordena', actors: ['Ana', 'API'], steps: [step, step, { ...step, text: '' }], why: 'Así.' };
+  const screens = [screen('problem'), { type: 'order', exercise }, decide, decide, screen('bridge')];
+  assert.deepEqual(validateSection({ ...ready, screens }), ['screens[1].exercise.steps[2].text: missing text']);
+});
+
 test('checks the arrows of a C4 drawing and the actors of a sequence', () => {
   const box = { id: 'api', icon: 'server', name: 'API', tech: 'Node.js' };
   const c4 = { kind: 'c4', rows: [[box], [{ ...box, id: 'db' }]], arrows: [{ from: 'api', to: 'no', label: 'lee' }] };
