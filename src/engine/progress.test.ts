@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { complete, emptyProgress, history, stats } from './progress.ts';
+import { complete, completeDaily, emptyProgress, history, stats } from './progress.ts';
 
 // Thursday 31 December 2026, local time.
 const day = (offset: number) => new Date(2026, 11, 31 + offset, 12);
@@ -26,6 +26,13 @@ test('two missed days in a week keep the streak and a third breaks it', () => {
 
 test('a missed day is forgiven again a week later', () => {
   assert.equal(stats(on(-12, -10, -9, -8, -7, -6, -5, -4, -2, 0), day(0)).streak, 10);
+});
+
+test('the daily challenge counts for the streak and gives XP once a day', () => {
+  const progress = completeDaily(completeDaily(emptyProgress, day(0)), day(0));
+  assert.equal(stats(progress, day(0)).streak, 1);
+  assert.equal(stats(progress, day(0)).xp, 20);
+  assert.equal(stats(progress, day(0)).challengeToday, true);
 });
 
 test('marks the current week from Monday, across a new year', () => {

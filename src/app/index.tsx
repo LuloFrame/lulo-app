@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { sections } from '@/content';
 import { useProgress } from '@/lib/progress';
 import { TopicList } from '@/features/lessons/TopicList';
+import { DailyCard } from '@/features/profile/DailyCard';
 import { MasteryCard } from '@/features/profile/MasteryCard';
 import { ProfileHeader } from '@/features/profile/ProfileHeader';
 import { StreakCard } from '@/features/profile/StreakCard';
@@ -23,6 +24,7 @@ export default function HomeScreen() {
         {/* Two columns on a computer: your progress on the left, what to learn on the right. */}
         <View style={[styles.column, wide && styles.side]}>
           <ProfileHeader />
+          <DailyCard onStart={() => router.push('/daily')} />
           <StreakCard onPressToday={() => router.push(`/lesson/${next.id}`)} />
           <MasteryCard />
         </View>
