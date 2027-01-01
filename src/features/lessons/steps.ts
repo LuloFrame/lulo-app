@@ -1,8 +1,8 @@
-import type { DrawingSpec, OrderExercise, Question, Screen, SectionBody, Simulator } from '@/content/types';
+import type { ConfigVariant, DrawingSpec, OrderExercise, Question, Screen, SectionBody, Simulator } from '@/content/types';
 import type { GlyphName } from '@/features/lessons/Glyph';
 
 export type Step =
-  | { kind: 'text'; label: string; body: string; drawing?: DrawingSpec; glyph?: GlyphName }
+  | { kind: 'text'; label: string; body: string; drawing?: DrawingSpec; config?: ConfigVariant[]; glyph?: GlyphName }
   | { kind: 'question'; label: string; question: Question; drawing?: DrawingSpec }
   | { kind: 'order'; label: string; exercise: OrderExercise }
   | { kind: 'simulator'; label: string; scenario: Simulator }
@@ -19,7 +19,7 @@ const TEXT: Record<Extract<Screen, { type: 'text' }>['role'], { label: string; g
 function toStep(screen: Screen): Step {
   switch (screen.type) {
     case 'text':
-      return { kind: 'text', ...TEXT[screen.role], body: screen.body, drawing: screen.drawing };
+      return { kind: 'text', ...TEXT[screen.role], body: screen.body, drawing: screen.drawing, config: screen.config };
     case 'order':
       return { kind: 'order', label: 'ORDENA', exercise: screen.exercise };
     case 'simulator':

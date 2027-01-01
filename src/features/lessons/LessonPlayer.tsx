@@ -4,6 +4,7 @@ import Animated, { FadeIn, FadeInDown, SlideInRight } from 'react-native-reanima
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { SectionBody, Simulator } from '@/content/types';
+import { ConfigDemo } from '@/features/lessons/ConfigDemo';
 import { Drawing } from '@/features/lessons/Drawing';
 import { Glyph } from '@/features/lessons/Glyph';
 import { Headline } from '@/features/lessons/Headline';
@@ -37,7 +38,14 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
   ).length;
   const total = steps.filter((item) => item.kind === 'question' || item.kind === 'order').length;
   // On a computer a screen with something to look at uses two columns; the rest stay at reading width.
-  const two = step.kind === 'simulator' || step.kind === 'order' || ((step.kind === 'text' || step.kind === 'question') && step.drawing !== undefined);
+  const two = (step.kind === 'text' && step.config !== undefined) || step.kind === 'simulator' || step.kind === 'order' || ((step.kind === 'text' || step.kind === 'question') && step.drawing !== undefined);
+  // Screens in a row that draw the system share one page, so the diagram stays and transforms.
+  const drawn = (i: number) => {
+    const item = steps[i];
+    return item?.kind === 'text' && item.drawing !== undefined;
+  };
+  let first = index;
+  while (drawn(first) && drawn(first - 1)) first--;
   const label = (
     <Animated.Text key={`label-${index}`} entering={FadeIn.duration(400)} style={[text.label, styles.label]}>
       {step.label}
@@ -67,7 +75,7 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
       {!wide && <View style={styles.column}>{label}</View>}
 
       {/* The key replays the entrance and resets scroll and simulator on each step. */}
-      <Animated.View key={index} entering={SlideInRight.springify().damping(22).stiffness(220)} style={styles.page}>
+      <Animated.View key={first} entering={SlideInRight.springify().damping(22).stiffness(220)} style={styles.page}>
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={[styles.column, wide && (two ? styles.wideColumn : styles.reading), styles.content, wide && styles.centered]}
@@ -75,21 +83,22 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
           {/* Beside a drawing the label stays with its title instead of at the top of the columns. */}
           {wide && !(step.kind === 'text' && step.drawing) && label}
           {step.kind === 'text' && (
-            // Side by side on a computer when there is a drawing to show.
+            // The drawing goes first so it holds still while the words under it change.
             <View style={[styles.textStep, wide && step.drawing && styles.split]}>
-              <View style={[styles.words, wide && step.drawing && styles.half]}>
+              {step.drawing && (
+                <Animated.View
+                  entering={FadeInDown.duration(500)}
+                  style={[styles.panel, wide && styles.widePanel]}
+                >
+                  <Drawing spec={step.drawing} description={step.body.replaceAll('*', '')} />
+                </Animated.View>
+              )}
+              <View key={index} style={[styles.words, wide && step.drawing && styles.half]}>
                 {wide && step.drawing && label}
                 {step.glyph && <Glyph name={step.glyph} />}
                 <Headline body={step.body} />
               </View>
-              {step.drawing && (
-                <Animated.View
-                  entering={FadeInDown.delay(360).duration(600)}
-                  style={[styles.panel, wide && styles.widePanel]}
-                >
-                  <Drawing spec={step.drawing} description={step.body} />
-                </Animated.View>
-              )}
+              {step.config && <ConfigDemo variants={step.config} />}
             </View>
           )}
           {step.kind === 'question' && (
@@ -144,7 +153,7 @@ const styles = StyleSheet.create({
   wideColumn: { maxWidth: WIDE_WIDTH },
   reading: { maxWidth: 640 },
   textStep: { gap: spacing.lg },
-  split: { flexDirection: 'row', alignItems: 'center', gap: 48 },
+  split: { flexDirection: 'row-reverse', alignItems: 'center', gap: 48 },
   words: { gap: spacing.md },
   half: { flex: 1 },
   questionPanel: { maxWidth: 300 },

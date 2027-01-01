@@ -27,6 +27,7 @@ export type ClusterSpec = {
   view?: 'entry' | 'turns' | 'health' | 'weights' | 'connections' | 'local-session' | 'shared-session';
   capacities?: number[];
   connections?: number[];
+  weighted?: boolean;
 };
 
 /** A C4 drawing: rows of boxes and one-way labelled arrows. */
@@ -55,8 +56,11 @@ export type OrderExercise = {
   why: string;
 };
 
+/** One way of configuring a tool: the code, the line that matters and its effect. */
+export type ConfigVariant = { label: string; code: string[]; mark: number; drawing: ClusterSpec };
+
 export type Screen =
-  | { type: 'text'; role: 'problem' | 'analogy' | 'how' | 'tradeoff' | 'bridge'; body: string; drawing?: DrawingSpec }
+  | { type: 'text'; role: 'problem' | 'analogy' | 'how' | 'tradeoff' | 'bridge'; body: string; drawing?: DrawingSpec; config?: ConfigVariant[] }
   | { type: 'guess' | 'decide'; question: Question; drawing?: DrawingSpec }
   | { type: 'order'; exercise: OrderExercise }
   | { type: 'simulator'; scenario: Simulator };
