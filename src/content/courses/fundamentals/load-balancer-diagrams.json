@@ -323,5 +323,12 @@
       "role": "bridge",
       "body": "En tu despliegue hay un solo balanceador. Si se cae, nadie entra. Antes de resolverlo, pon a prueba todo en el reto."
     }
-  ]
+  ],
+  "deepDive": {
+    "cards": [
+      "El diagrama de *contexto* es el zoom más lejano: tu sistema como una sola caja, las personas y los sistemas externos.",
+      "El balanceador puede descifrar HTTPS y hablar HTTP por dentro. Se llama *terminación TLS* y conviene dibujarlo."
+    ],
+    "interview": "Explica en dos minutos cómo llega una petición a tu último proyecto. ¿Qué diagrama haces y qué dejas fuera?"
+  }
 }

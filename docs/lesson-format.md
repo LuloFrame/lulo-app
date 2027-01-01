@@ -29,7 +29,7 @@ With `status: "ready"` it also needs `screens`, 5 to 10 of them, and may have `d
 - A `drawing` with `kind: "c4"` has `rows` of boxes (`id`, `icon`, `name`, `tech`), `arrows` (`from`, `to`, `label`) and an optional `frame` (`label`, `from`, `to` rows) for a deployment node. Every arrow is labelled.
 - A `drawing` with `kind: "sequence"` has 2 to 4 `actors` and 1 to 7 `messages` (`from`, `to` as actor positions, `label`, optional `reply`).
 - A simulator with `capacities` compares round robin with weights; with `sessions: true`, where to keep the session. Otherwise the reader adds and shuts down servers.
-- `deepDive` has 1 to 4 `cards` and an `interview` question.
+- `deepDive` has 1 to 4 `cards` and an `interview` question. It is optional: it is offered after the section is complete.
 
 A question is `prompt`, 2 to 4 `options`, `answer` (index, starting at 0) and `why`.
 

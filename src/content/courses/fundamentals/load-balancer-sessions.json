@@ -90,5 +90,12 @@
       "role": "bridge",
       "body": "Ya sabes usar un balanceador. Ahora toca dibujarlo como se hace en el trabajo."
     }
-  ]
+  ],
+  "deepDive": {
+    "cards": [
+      "Otra salida: la sesión viaja con cada petición en un *token firmado*, como un JWT. El servidor no la guarda.",
+      "Su costo: un token es difícil de anular antes de que venza. Por eso se le da una vida corta."
+    ],
+    "interview": "Alguien cambia su contraseña. ¿Cómo cierras sus otras sesiones si usas tokens? ¿Y si usas Redis?"
+  }
 }

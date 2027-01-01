@@ -33,6 +33,10 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete, onAn
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const step = steps[index];
   const last = index === steps.length - 1;
+  // The lesson ends at the completion screen; the deep dive does not count until opened.
+  const end = steps.findIndex((item) => item.kind === 'done') + 1;
+  const length = index < end ? end : steps.length;
+  const done = step.kind === 'done';
   const waiting = (step.kind === 'question' || step.kind === 'order') && answers[index] === undefined;
   // An ordering exercise is stored as 1 when solved without a wrong tap.
   const right = steps.filter(
@@ -55,7 +59,7 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete, onAn
   );
 
   const forward = () => {
-    if (index === steps.length - 2) onComplete(right, total);
+    if (steps[index + 1]?.kind === 'done') onComplete(right, total);
     setIndex(index + 1);
   };
 
@@ -66,10 +70,10 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete, onAn
           <Text style={styles.close}>✕</Text>
         </Pressable>
         <View style={styles.progress}>
-          <ProgressBar value={(index + 1) / steps.length} />
+          <ProgressBar value={(index + 1) / length} />
         </View>
         <Text style={text.label}>
-          {index + 1}/{steps.length}
+          {index + 1}/{length}
         </Text>
       </View>
 
@@ -153,9 +157,10 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete, onAn
 
       {!waiting && (
         <Animated.View entering={FadeInDown.duration(300)} style={[styles.column, wide && styles.wideColumn, styles.footer]}>
-          {index > 0 && !last && <Button label="Atrás" variant="secondary" onPress={() => setIndex(index - 1)} />}
+          {index > 0 && !done && !last && <Button label="Atrás" variant="secondary" onPress={() => setIndex(index - 1)} />}
+          {done && !last && <Button label="A fondo" variant="secondary" onPress={forward} />}
           <View style={wide ? styles.nextWide : styles.next}>
-            <Button label={last ? 'Terminar' : 'Continuar'} onPress={last ? onDone : forward} />
+            <Button label={done || last ? 'Terminar' : 'Continuar'} onPress={done || last ? onDone : forward} />
           </View>
         </Animated.View>
       )}
