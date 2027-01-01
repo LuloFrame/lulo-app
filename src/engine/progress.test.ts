@@ -15,11 +15,17 @@ test('keeps the best result and counts every run', () => {
   assert.equal(stats(progress, day(0)).xp, 120);
 });
 
-test('the streak waits until the day is over and breaks after a missed day', () => {
+test('two missed days in a week keep the streak and a third breaks it', () => {
   const progress = on(-5, -4, -3, -1);
-  assert.equal(stats(progress, day(0)).streak, 1);
-  assert.equal(stats(progress, day(1)).streak, 0);
-  assert.equal(stats(progress, day(0)).best, 3);
+  assert.equal(stats(progress, day(0)).streak, 4);
+  assert.equal(stats(progress, day(0)).graceLeft, 1);
+  assert.equal(stats(progress, day(1)).streak, 4);
+  assert.equal(stats(progress, day(2)).streak, 0);
+  assert.equal(stats(progress, day(2)).best, 4);
+});
+
+test('a missed day is forgiven again a week later', () => {
+  assert.equal(stats(on(-12, -10, -9, -8, -7, -6, -5, -4, -2, 0), day(0)).streak, 10);
 });
 
 test('marks the current week from Monday, across a new year', () => {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ActivityGrid } from '@/features/profile/ActivityGrid';
-import { stats } from '@/engine/progress';
+import { GRACE_DAYS, stats } from '@/engine/progress';
 import { useProgress } from '@/lib/progress';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
@@ -12,10 +12,10 @@ import { colors, radius, spacing, text } from '@/ui/theme';
 const DAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 export function StreakCard({ onPressToday }: { onPressToday: () => void }) {
-  const { streak, best, week, activeToday } = stats(useProgress(), new Date());
+  const { streak, best, week, activeToday, graceLeft } = stats(useProgress(), new Date());
   const action = activeToday
     ? 'Hoy ya cuenta. Haz otra si quieres'
-    : `Completa 1 lección hoy para asegurar el día ${streak + 1}`;
+    : `Asegura hoy el día ${streak + 1}`;
   const [open, setOpen] = useState(false);
 
   return (
@@ -51,7 +51,10 @@ export function StreakCard({ onPressToday }: { onPressToday: () => void }) {
         <Text style={text.body}>
           Racha actual en días: {streak}. Mejor racha: {best}.
         </Text>
-        <Text style={text.body}>Cada día con al menos una lección completada mantiene tu racha.</Text>
+        <Text style={text.body}>Cada día con una lección o el reto diario suma a tu racha.</Text>
+        <Text style={text.body}>
+          Puedes faltar {GRACE_DAYS} días por semana sin perderla. Te {graceLeft === 1 ? 'queda' : 'quedan'} {graceLeft}.
+        </Text>
         <ActivityGrid />
       </Sheet>
     </Card>

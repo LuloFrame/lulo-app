@@ -8,6 +8,8 @@ export type Progress = {
 export const emptyProgress: Progress = { sections: {}, days: {} };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Missed days a week that do not break the streak. */
+export const GRACE_DAYS = 2;
 // The user's calendar day as a UTC timestamp, so daylight saving never skips a day.
 const dayOf = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
 const keyOf = (day: number) => new Date(day).toISOString().slice(0, 10);
@@ -26,24 +28,23 @@ export function stats({ sections, days }: Progress, date: Date) {
   const today = dayOf(date);
   const active = (day: number) => (days[keyOf(day)] ?? 0) > 0;
 
-  // The streak survives until the end of today, even with nothing done yet.
+  // Walk from the first active day. Up to GRACE_DAYS missed days in any week are forgiven;
+  // one more breaks the run. Today is not missed until it ends.
+  const first = Math.min(today, ...Object.keys(days).map((key) => Date.parse(key)));
   let streak = 0;
-  for (let day = active(today) ? today : today - DAY_MS; active(day); day -= DAY_MS) streak++;
-
   let best = 0;
-  let run = 0;
-  let previous = 0;
-  for (const key of Object.keys(days).sort()) {
-    const day = Date.parse(key);
-    run = day - previous === DAY_MS ? run + 1 : 1;
-    best = Math.max(best, run);
-    previous = day;
+  let missed: number[] = [];
+  for (let day = first; day <= today; day += DAY_MS) {
+    missed = missed.filter((other) => day - other < 7 * DAY_MS);
+    if (active(day)) best = Math.max(best, ++streak);
+    else if (day < today && missed.push(day) > GRACE_DAYS) streak = 0;
   }
 
   const results = Object.values(sections);
   return {
     streak,
     best,
+    graceLeft: Math.max(0, GRACE_DAYS - missed.length),
     activeToday: active(today),
     /** Monday to Sunday of the current week. */
     week: Array.from({ length: 7 }, (_, i) => active(mondayOf(today) + i * DAY_MS)),
