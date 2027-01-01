@@ -1,0 +1,272 @@
+{
+  "id": "availability-regions",
+  "status": "ready",
+  "title": "Zonas y regiones",
+  "summary": "Qué pasa cuando se cae un centro de datos entero.",
+  "screens": [
+    {
+      "type": "text",
+      "role": "problem",
+      "body": "Se va la luz en todo tu centro de datos. Tenías repuesto de balanceador, API y base, pero todo estaba ahí. Durante 5 horas vendes 0.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "lb",
+              "icon": "balancer",
+              "name": "Balanceadores",
+              "tech": "2 · sin luz",
+              "down": true
+            }
+          ],
+          [
+            {
+              "id": "api",
+              "icon": "server",
+              "name": "Tus API",
+              "tech": "3 · sin luz",
+              "down": true
+            }
+          ],
+          [
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Primaria",
+              "tech": "sin luz",
+              "down": true
+            }
+          ],
+          [
+            {
+              "id": "db2",
+              "icon": "database",
+              "name": "Réplica",
+              "tech": "sin luz",
+              "down": true
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "lb",
+            "to": "api",
+            "label": "HTTP"
+          },
+          {
+            "from": "api",
+            "to": "db",
+            "label": "SQL"
+          },
+          {
+            "from": "db",
+            "to": "db2",
+            "label": "copia"
+          }
+        ],
+        "frame": {
+          "label": "Centro de datos",
+          "from": 0,
+          "to": 3
+        }
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Pon el repuesto en otro edificio. Una *zona de disponibilidad* (availability zone) es uno o más centros de datos con luz y red propias, a kilómetros del resto. Cada zona lleva su balanceador, API y base.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "a1",
+              "icon": "server",
+              "name": "API en zona A",
+              "tech": "sin luz",
+              "down": true
+            },
+            {
+              "id": "a2",
+              "icon": "server",
+              "name": "API en zona B",
+              "tech": "atendiendo"
+            }
+          ],
+          [
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Base en zona A",
+              "tech": "sin luz",
+              "down": true
+            },
+            {
+              "id": "db2",
+              "icon": "database",
+              "name": "Base en zona B",
+              "tech": "nueva primaria"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "a1",
+            "to": "db",
+            "label": "caída"
+          },
+          {
+            "from": "a2",
+            "to": "db2",
+            "label": "escribe"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "¿Y si el desastre alcanza varias zonas? Las zonas cercanas forman una *región* (region). En AWS quedan a menos de 100 km entre sí. Para cubrirte, copia los datos a otra región: llegan con algo de atraso.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Primaria",
+              "tech": "región 1"
+            }
+          ],
+          [
+            {
+              "id": "db2",
+              "icon": "database",
+              "name": "Copia",
+              "tech": "región 2, lejos"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "db",
+            "to": "db2",
+            "label": "copia después"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Alguien borra por error tus 900 pedidos. La réplica repite el borrado y quedan dos bases sin pedidos. Un *respaldo* (backup) es una copia de un momento pasado, guardada aparte, que ese borrado no toca.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Primaria",
+              "tech": "0 pedidos"
+            }
+          ],
+          [
+            {
+              "id": "db2",
+              "icon": "database",
+              "name": "Réplica",
+              "tech": "0 pedidos"
+            },
+            {
+              "id": "bk",
+              "icon": "database",
+              "name": "Respaldo",
+              "tech": "de anoche"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "db",
+            "to": "db2",
+            "label": "borra igual"
+          },
+          {
+            "from": "db",
+            "to": "bk",
+            "label": "cada noche"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Pierdes la base a las 6 de la tarde. El respaldo es de medianoche: pierdes 18 horas y tardas 4 en volver. Fija *RPO* (recovery point objective), datos que aceptas perder, y RTO (recovery time objective), tiempo caído.",
+      "drawing": {
+        "kind": "bars",
+        "bars": [
+          {
+            "label": "Ventas perdidas",
+            "value": 18,
+            "text": "18 horas",
+            "bad": true
+          },
+          {
+            "label": "Tienda caída",
+            "value": 4,
+            "text": "4 horas",
+            "bad": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "tradeoff",
+      "body": "Volver antes cuesta más. Solo respaldos: barato, pero armas todo de nuevo. Una copia pequeña encendida en otra región: vuelves antes. Dos regiones atendiendo: casi sin caída, y es lo más caro y difícil."
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Aceptas perder un día de datos y estar caído un día. ¿Qué plan eliges por si cae tu región?",
+        "options": [
+          "Respaldos diarios en otra región",
+          "Dos regiones atendiendo todo el tiempo",
+          "Una réplica en otra zona de la región"
+        ],
+        "answer": 0,
+        "why": "Los respaldos diarios cumplen tus dos metas al menor costo, si pruebas que levantas todo en un día. Dos regiones cuestan mucho más y una réplica en la misma región cae con ella."
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Tu base tiene réplica en otra zona. Una actualización mal hecha daña todos los precios. ¿Cómo los recuperas?",
+        "options": [
+          "Promuevo la réplica de la otra zona",
+          "Muevo las API a la otra zona",
+          "Restauro un respaldo de antes"
+        ],
+        "answer": 2,
+        "why": "La réplica ya copió los precios dañados y cambiar de zona no los arregla. El respaldo guarda cómo estaban antes."
+      }
+    },
+    {
+      "type": "text",
+      "role": "bridge",
+      "body": "Ya tienes un plan en el papel. Pero es quincena, tu día de más ventas, y se cae una zona entera. ¿Qué revisas para que tu tienda aguante?"
+    }
+  ],
+  "deepDive": {
+    "cards": [
+      "AWS describe cuatro planes, de barato a caro: respaldo y restauración, *luz piloto* (datos al día y servidores apagados), standby tibio (todo encendido, en pequeño) y varias regiones activas.",
+      "En 2017, GitLab borró datos por error y descubrió que uno de sus respaldos fallaba sin que nadie se enterara. Perdió unas 6 horas de datos y tardó unas 18 en volver. *Prueba restaurar*.",
+      "Con una copia completa y el registro de cambios guardado, PostgreSQL puede volver al instante anterior a un error. Se llama *recuperación a un punto en el tiempo* (point-in-time recovery).",
+      "Restaurar datos no basta: faltan servidores, redes y configuración. Tenerlos escritos como código (*infrastructure as code*) evita armarlos a mano y acorta tu RTO."
+    ],
+    "interview": "Te piden RPO de 5 minutos y RTO de 1 hora si cae una región. ¿Qué plan propones, qué cuesta y cómo demuestras que se cumple?"
+  }
+}

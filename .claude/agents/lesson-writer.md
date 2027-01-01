@@ -47,16 +47,20 @@ too, so nothing may be wrong in order to be simple.
 - Do not make the right option the longest one, and vary its position.
 - A question prompt must not repeat anywhere in the course: it identifies the saved progress.
 
+The first sentence of a text screen is shown as its title, cut at the first period, so do not write
+abbreviations with periods in it, such as "p. m.".
+
 ## Drawings
 
 - Cluster: one balancer and equal or weighted servers. Use it to show load and fallen servers.
 - C4: any other system, such as a fallen balancer ("down": true on the box), a database and its
-  replica, or two zones.
+  replica, or two zones. It allows only one frame, so for two zones or regions name each one inside
+  its boxes.
 - Bars: amounts to compare at a glance, such as time down per year or before and after.
 - Sequence: who says what to whom, in order. Also the basis of an "order" exercise.
 - Arrows must not cross, or their labels print on top of each other. Arrows between boxes of the
   same row show no label, so put two boxes in
-  different rows when the label matters. The tests catch neither.
+  different rows when the label matters. Every arrow still needs a label. The tests catch neither.
 - Under a question, use at most 3 rows, so the explanation of the answer fits on the screen.
 - Labels are short. An arrow label beside two boxes fits about 14 characters. The limits are enforced in src/content/validate.ts: read it before drawing.
 - If a drawing type cannot show the idea, say so in your report. Do not bend it.

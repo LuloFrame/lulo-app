@@ -23,7 +23,8 @@
         "availability-problem",
         "availability-redundancy",
         "availability-failover",
-        "availability-degradation"
+        "availability-degradation",
+        "availability-regions"
       ]
     }
   ]
