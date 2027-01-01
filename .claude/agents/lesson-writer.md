@@ -29,7 +29,7 @@ too, so nothing may be wrong in order to be simple.
 - Aim for 8 or 9 screens. The parts in teaching-style.md are a guide: use the ones the topic
   plan calls for.
 - Title and summary are in Spanish, even though the plan is in English.
-- The first sentence of a body is shown as a large title and the rest below it. Keep it under
+- The first sentence of a body is shown as a large title and the rest below it. The title ends at the first period, so do not write abbreviations with periods, such as "p. m.". Keep it under
   about 60 characters, and do not put ". ", "? " or "! " inside it, as in "p. m.".
 - A "how" screen shows no icon: without a drawing it is a mostly empty screen. Give every
   "how" screen a drawing, or report which idea has no drawing that fits.
@@ -47,9 +47,6 @@ too, so nothing may be wrong in order to be simple.
 - Do not make the right option the longest one, and vary its position.
 - A question prompt must not repeat anywhere in the course: it identifies the saved progress.
 
-The first sentence of a text screen is shown as its title, cut at the first period, so do not write
-abbreviations with periods in it, such as "p. m.".
-
 ## Drawings
 
 - Cluster: one balancer and equal or weighted servers. Use it to show load and fallen servers.
@@ -62,6 +59,7 @@ abbreviations with periods in it, such as "p. m.".
   same row show no label, so put two boxes in
   different rows when the label matters. Every arrow still needs a label. The tests catch neither.
 - Under a question, use at most 3 rows, so the explanation of the answer fits on the screen.
+  A drawing next to a long prompt or explanation pushes the explanation off screen: leave it out.
 - Labels are short. An arrow label beside two boxes fits about 14 characters. The limits are enforced in src/content/validate.ts: read it before drawing.
 - If a drawing type cannot show the idea, say so in your report. Do not bend it.
 
