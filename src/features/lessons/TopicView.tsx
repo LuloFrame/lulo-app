@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { sections, topics } from '@/content';
+import { mastery } from '@/engine/review';
+import { questionsOf } from '@/features/lessons/questions';
 import { useProgress } from '@/lib/progress';
 import { ProgressBar } from '@/ui/ProgressBar';
 import { colors, radius, spacing, text } from '@/ui/theme';
@@ -9,11 +11,14 @@ import { useWide } from '@/ui/useWide';
 
 export function TopicView({ id }: { id: string }) {
   const wide = useWide();
-  const done = useProgress().sections;
+  const progress = useProgress();
+  const done = progress.sections;
   const topic = topics.find((item) => item.id === id);
   if (!topic) return <Text style={[text.body, styles.screen]}>Tema no encontrado</Text>;
   const finished = topic.sections.filter((sectionId) => done[sectionId]).length;
   const next = topic.sections.find((sectionId) => !done[sectionId]);
+  const own = sections.filter((section) => topic.sections.includes(section.id));
+  const remembered = mastery(questionsOf(own).map((item) => item.question.prompt), progress);
 
   return (
     <ScrollView contentContainerStyle={[styles.screen, wide && styles.wide]}>
@@ -27,6 +32,9 @@ export function TopicView({ id }: { id: string }) {
             {finished} DE {topic.sections.length} SECCIONES
           </Text>
           <ProgressBar value={finished / topic.sections.length} color={colors.good} />
+          <Text style={[text.label, { color: colors.mastery }]}>DOMINIO {Math.round(remembered * 100)}%</Text>
+          <ProgressBar value={remembered} color={colors.mastery} />
+          <Text style={text.body}>Sube cuando aciertas de nuevo otro día.</Text>
         </View>
       )}
       <View style={styles.sections}>

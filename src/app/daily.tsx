@@ -3,28 +3,29 @@ import { useState } from 'react';
 
 import { sections } from '@/content';
 import type { Screen } from '@/content/types';
-import { pick } from '@/engine/daily';
+import { plan } from '@/engine/daily';
+import { dateKey } from '@/engine/progress';
 import { LessonPlayer } from '@/features/lessons/LessonPlayer';
-import { recordDaily, useProgress } from '@/lib/progress';
+import { questionsOf } from '@/features/lessons/questions';
+import { recordAnswer, recordDaily, useProgress } from '@/lib/progress';
 
 export default function DailyScreen() {
   const progress = useProgress();
   // Chosen once, so finishing does not swap the questions on screen.
   const [screens] = useState(() => {
-    const ready = sections.filter((section) => section.status === 'ready');
-    const finished = ready.filter((section) => progress.sections[section.id]);
-    const pool = (finished.length > 0 ? finished : ready.slice(0, 1))
-      .flatMap((section): Screen[] => section.screens)
-      .filter((screen) => screen.type === 'decide' || screen.type === 'guess');
+    const finished = sections.filter((section) => progress.sections[section.id]);
+    const questions = questionsOf(finished.length > 0 ? finished : sections.slice(0, 1));
+    const byPrompt = new Map(questions.map((item) => [item.question.prompt, item]));
     const today = new Date();
-    const round = progress.challenges?.[today.toLocaleDateString('sv')] ?? 0;
-    return pick(pool.length, today, round).map((i): Screen => ({ ...pool[i], type: 'decide' }) as Screen);
+    const round = progress.challenges?.[dateKey(today)] ?? 0;
+    return plan([...byPrompt.keys()], progress, today, round).map((prompt): Screen => ({ type: 'decide', ...byPrompt.get(prompt)! }));
   });
 
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
       <LessonPlayer
+        onAnswer={recordAnswer}
         lesson={{ screens }}
         renderSimulator={() => null}
         onComplete={() => recordDaily()}

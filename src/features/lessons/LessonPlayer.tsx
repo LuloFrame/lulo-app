@@ -22,9 +22,11 @@ type Props = {
   onDone: () => void;
   /** Called once, on reaching the last screen. */
   onComplete: (correct: number, total: number) => void;
+  /** Called for each question answered, to plan its review. */
+  onAnswer: (prompt: string, correct: boolean) => void;
 };
 
-export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Props) {
+export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete, onAnswer }: Props) {
   const wide = useWide();
   const steps = toSteps(lesson);
   const [index, setIndex] = useState(0);
@@ -122,7 +124,10 @@ export function LessonPlayer({ lesson, renderSimulator, onDone, onComplete }: Pr
                 <QuestionCard
                   question={step.question}
                   chosen={answers[index] ?? null}
-                  onChoose={(choice) => setAnswers({ ...answers, [index]: choice })}
+                  onChoose={(choice) => {
+                    onAnswer(step.question.prompt, choice === step.question.answer);
+                    setAnswers({ ...answers, [index]: choice });
+                  }}
                 />
               </View>
             </View>

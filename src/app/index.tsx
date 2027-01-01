@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { sections } from '@/content';
+import { dateKey } from '@/engine/progress';
 import { useProgress } from '@/lib/progress';
 import { TopicList } from '@/features/lessons/TopicList';
 import { DailyCard } from '@/features/profile/DailyCard';
@@ -14,7 +15,11 @@ import { useWide, WIDE_WIDTH } from '@/ui/useWide';
 
 export default function HomeScreen() {
   const wide = useWide();
-  const done = useProgress().sections;
+  const progress = useProgress();
+  const done = progress.sections;
+  const today = dateKey(new Date());
+  // Questions whose review day has arrived.
+  const due = Object.values(progress.reviews ?? {}).filter((review) => review.due <= today).length;
   const ready = sections.filter((section) => section.status === 'ready');
   const next = ready.find((section) => !done[section.id]) ?? ready[0];
   return (
@@ -24,7 +29,7 @@ export default function HomeScreen() {
         {/* Two columns on a computer: your progress on the left, what to learn on the right. */}
         <View style={[styles.column, wide && styles.side]}>
           <ProfileHeader />
-          <DailyCard onStart={() => router.push('/daily')} />
+          <DailyCard due={due} onStart={() => router.push('/daily')} />
           <StreakCard onPressToday={() => router.push(`/lesson/${next.id}`)} />
           <MasteryCard />
         </View>

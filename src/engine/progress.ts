@@ -5,6 +5,8 @@ export type Progress = {
   days: Record<string, number>;
   /** Rounds of the daily challenge per day. Missing in progress saved before it existed. */
   challenges?: Record<string, number>;
+  /** Spaced repetition of each question, keyed by its prompt. */
+  reviews?: Record<string, { box: number; due: string }>;
 };
 
 export const emptyProgress: Progress = { sections: {}, days: {} };
@@ -15,6 +17,8 @@ export const GRACE_DAYS = 2;
 // The user's calendar day as a UTC timestamp, so daylight saving never skips a day.
 const dayOf = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
 const keyOf = (day: number) => new Date(day).toISOString().slice(0, 10);
+/** The user's calendar day as YYYY-MM-DD. */
+export const dateKey = (date: Date) => keyOf(dayOf(date));
 const mondayOf = (day: number) => day - ((new Date(day).getUTCDay() + 6) % 7) * DAY_MS;
 
 export function complete(progress: Progress, id: string, correct: number, total: number, date: Date): Progress {
