@@ -19,7 +19,9 @@
       "id": "availability",
       "title": "Alta disponibilidad",
       "summary": "Qué pasa cuando se cae el propio balanceador.",
-      "sections": []
+      "sections": [
+        "availability-problem"
+      ]
     }
   ]
 }

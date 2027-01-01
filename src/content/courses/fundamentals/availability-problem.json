@@ -1,0 +1,91 @@
+{
+  "id": "availability-problem",
+  "status": "ready",
+  "title": "El problema",
+  "summary": "Todo falla: cuánto tiempo de caída hay detrás de un 99%.",
+  "screens": [
+    {
+      "type": "text",
+      "role": "problem",
+      "body": "Sábado en la noche: se cae el balanceador de tu tienda y tardas 2 horas en levantarlo. Tus 3 servidores están bien, pero nadie puede comprar.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [{ "id": "user", "icon": "users", "name": "Usuario", "tech": "Persona" }],
+          [{ "id": "lb", "icon": "balancer", "name": "Balanceador", "tech": "Nginx · caído" }],
+          [
+            { "id": "api1", "icon": "server", "name": "API 1", "tech": "Node.js" },
+            { "id": "api2", "icon": "server", "name": "API 2", "tech": "Node.js" },
+            { "id": "api3", "icon": "server", "name": "API 3", "tech": "Node.js" }
+          ]
+        ],
+        "arrows": [
+          { "from": "user", "to": "lb", "label": "no responde" },
+          { "from": "lb", "to": "api1", "label": "HTTP" },
+          { "from": "lb", "to": "api2", "label": "HTTP" },
+          { "from": "lb", "to": "api3", "label": "HTTP" }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "analogy",
+      "body": "En tu casa un día se va la luz y otro el internet. En software igual: se dañan discos, se cortan redes, sale mal una actualización. Todo falla. La pregunta es cuánto tiempo."
+    },
+    {
+      "type": "guess",
+      "question": {
+        "prompt": "Prometes que tu app funciona el 99% del tiempo. ¿Cuánto puede estar caída al año?",
+        "options": ["Unos 50 minutos", "Casi 4 días", "Unas 9 horas"],
+        "answer": 1,
+        "why": "El 1% de 365 días son 3,65 días. Un 99% suena altísimo, pero deja casi 4 días por fuera."
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Eso es la *disponibilidad* (availability): el porcentaje del tiempo en que tu app funciona cuando la necesitan. Se mide en un periodo, como un mes o un año."
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Así se ve en tiempo caído al año. 99% → 3,65 días\n99,9% → 8,76 horas\n99,99% → 52,6 minutos.\nCada nueve que sumas te deja diez veces menos tiempo para fallar."
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Este año tu tienda solo se cayó una vez, durante 2 horas. ¿Qué meta anual cumpliste?",
+        "options": ["Las dos: 99,9% y 99,99%", "Ninguna de las dos", "Solo la de 99,9%"],
+        "answer": 2,
+        "why": "Las 2 horas caben en las 8,76 que permite 99,9%, pero pasan de los 52,6 minutos de 99,99%."
+      }
+    },
+    {
+      "type": "text",
+      "role": "tradeoff",
+      "body": "Cada nueve extra cuesta más: hay que probar más fallas y lograr que el sistema se recupere solo. La meta correcta es la que tu negocio necesita, no la más alta."
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Tu equipo usa un tablero de tareas en horario de oficina. Si se cae un rato, solo se atrasa. ¿Qué meta anual eliges?",
+        "options": ["99,9%: unas 9 horas de caída", "99,999%: unos 5 minutos de caída", "100%: que nunca se caiga"],
+        "answer": 0,
+        "why": "Un rato caído no causa daño grave, así que 99,9% basta. Pagar por 99,999% casi no se notaría, y un 100% no lo puedes prometer."
+      }
+    },
+    {
+      "type": "text",
+      "role": "bridge",
+      "body": "Ya sabes ponerle número a una caída. Pero tu tienda depende de un solo balanceador. ¿Cómo evitas que su falla tumbe todo?"
+    }
+  ],
+  "deepDive": {
+    "cards": [
+      "Mira el periodo. Un 99,9% anual permite 8,76 horas de una sola vez. Si se mide por mes de 30 días, solo 43 minutos cada mes.",
+      "También se mide por *peticiones*: las que salen bien divididas entre las válidas. Así, una falla que afecta a pocos pesa poco.",
+      "¿Y el mantenimiento programado? AWS aconseja no descontarlo: tus usuarios probablemente quieran usar la app en ese momento."
+    ],
+    "interview": "Un cliente te pide 99,99% para su tienda. ¿Qué le preguntas antes de aceptar y cómo medirías si lo cumples?"
+  }
+}
