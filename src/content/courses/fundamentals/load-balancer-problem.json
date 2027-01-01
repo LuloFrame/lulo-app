@@ -83,5 +83,12 @@
       "role": "bridge",
       "body": "Ya tienes varios servidores. Ahora falta decidir a cuál va cada petición."
     }
-  ]
+  ],
+  "deepDive": {
+    "cards": [
+      "Escalar *vertical* es comprar una máquina más grande. Es simple, pero tiene un techo y sigue siendo una sola.",
+      "Escalar *horizontal* es sumar máquinas. Crece mucho más, pero tu app debe poder correr en varias copias a la vez."
+    ],
+    "interview": "Tu app se pone lenta con más usuarios. ¿Cuándo agrandas la máquina y cuándo agregas otra? ¿Qué mirarías primero?"
+  }
 }

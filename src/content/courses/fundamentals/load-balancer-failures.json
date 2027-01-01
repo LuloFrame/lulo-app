@@ -103,5 +103,12 @@
       "role": "bridge",
       "body": "Ya aguantas una caída. Pero si alguien había iniciado sesión en ese servidor, ¿qué le pasa?"
     }
-  ]
+  ],
+  "deepDive": {
+    "cards": [
+      "Health check *activo*: el balanceador pregunta cada cierto tiempo. *Pasivo*: nota que fallan las peticiones reales.",
+      "Antes de actualizar un servidor se *drena*: deja de recibir peticiones nuevas y termina las que ya tenía."
+    ],
+    "interview": "¿Cómo actualizarías tres servidores sin que ningún usuario vea un error?"
+  }
 }

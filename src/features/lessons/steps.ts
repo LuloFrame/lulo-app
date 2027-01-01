@@ -29,16 +29,16 @@ function toStep(screen: Screen): Step {
   }
 }
 
-/** A ready section as one step per screen, plus the optional deep dive and the ending. */
+/** One step per screen and the ending; the deep dive comes after it, for who wants more. */
 export function toSteps({ screens, deepDive }: SectionBody): Step[] {
   return [
     ...screens.map(toStep),
+    { kind: 'done', label: 'COMPLETADO' },
     ...(deepDive
       ? [
           ...deepDive.cards.map((body): Step => ({ kind: 'text', label: 'A FONDO', body, glyph: 'deep' })),
           { kind: 'text', label: 'PREGUNTA DE ENTREVISTA', body: deepDive.interview, glyph: 'interview' } as Step,
         ]
       : []),
-    { kind: 'done', label: 'COMPLETADO' },
   ];
 }

@@ -195,5 +195,13 @@
       "role": "bridge",
       "body": "Ya sabes repartir. ¿Y si un servidor deja de responder y le sigues mandando peticiones?"
     }
-  ]
+  ],
+  "deepDive": {
+    "cards": [
+      "Un balanceador de *capa 4* reparte conexiones mirando IP y puerto. No lee lo que va dentro, por eso es muy rápido.",
+      "Uno de *capa 7* lee la petición HTTP: puede mandar /api a unos servidores y /imagenes a otros.",
+      "Otro método, *IP hash*: la IP del usuario decide el servidor, así vuelve casi siempre al mismo."
+    ],
+    "interview": "Una API y un servidor de videos comparten dominio. ¿Usas capa 4 o capa 7? ¿Por qué?"
+  }
 }
