@@ -71,3 +71,14 @@ test('every section file is valid and belongs to one topic', () => {
     }
   }
 });
+
+test('no two questions share a prompt, which identifies them in the saved progress', () => {
+  const prompts: string[] = [];
+  for (const course of readdirSync(courses)) {
+    for (const file of readdirSync(new URL(`${course}/`, courses)).filter((name) => name !== 'course.json')) {
+      const section = read(`${course}/${file}`);
+      for (const item of section.screens ?? []) if (item.question) prompts.push(item.question.prompt);
+    }
+  }
+  assert.equal(new Set(prompts).size, prompts.length);
+});

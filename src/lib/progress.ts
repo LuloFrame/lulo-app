@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
 import { complete, completeDaily, emptyProgress, type Progress } from '@/engine/progress';
+import { answered } from '@/engine/review';
 
 const KEY = 'progress';
 let current: Progress = emptyProgress;
@@ -42,5 +43,11 @@ export async function recordSection(id: string, correct: number, total: number) 
 export async function recordDaily() {
   await load();
   set(completeDaily(current, new Date()));
+  await AsyncStorage.setItem(KEY, JSON.stringify(current));
+}
+
+export async function recordAnswer(prompt: string, correct: boolean) {
+  await load();
+  set(answered(current, prompt, correct, new Date()));
   await AsyncStorage.setItem(KEY, JSON.stringify(current));
 }
