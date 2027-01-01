@@ -12,6 +12,7 @@ One block at a time, in small pull requests that can be tried on their own.
 | 6 | Navigation | Home, Practice, Stamps and Profile | Each thing has its place |
 | 7 | Reminders | A reminder at the time you choose, then a home screen widget | You come back without having to remember |
 | 8 | Topic ending | The "how to draw it" section and the topic challenge | The load balancer topic is the model for the rest |
+| 9 | Accounts and security | Optional sign-in, a database for the user and their progress, privacy policy and account deletion. AWS (Cognito, DynamoDB) is the candidate; review costs first | Progress survives changing phones, and each person can read only their own data |
 
 Later, once people come back: friend streaks, a stamp to show on GitHub, payments, more engineering areas.
 
