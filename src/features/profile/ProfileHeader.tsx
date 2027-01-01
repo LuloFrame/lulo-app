@@ -5,39 +5,44 @@ import { levelFor, levels } from '@/features/profile/levels';
 import { useProgress } from '@/lib/progress';
 import { colors, fonts, radius, spacing, text } from '@/ui/theme';
 
+/** The app's name with streak and XP, on the home screen. */
+export function TopBar() {
+  const { streak, xp } = stats(useProgress(), new Date());
+
+  return (
+    <View style={styles.bar}>
+      <Text style={text.heading}>Lulo</Text>
+      <View style={styles.stats}>
+        <Text style={[styles.chip, { color: colors.warn }]}>RACHA {streak}</Text>
+        <Text style={styles.chip}>{xp.toLocaleString('es-CO')} XP</Text>
+      </View>
+    </View>
+  );
+}
+
 export function ProfileHeader() {
-  const { streak, xp, completed } = stats(useProgress(), new Date());
+  const { completed } = stats(useProgress(), new Date());
   const level = levelFor(completed);
 
   return (
-    <View style={styles.header}>
-      <View style={styles.bar}>
-        <Text style={text.heading}>Lulo</Text>
-        <View style={styles.stats}>
-          <Text style={[styles.chip, { color: colors.warn }]}>RACHA {streak}</Text>
-          <Text style={styles.chip}>{xp.toLocaleString('es-CO')} XP</Text>
+    <View style={styles.user}>
+      <View>
+        <View style={styles.avatar}>
+          <Text style={text.heading}>TÚ</Text>
         </View>
+        <View style={styles.dot} />
       </View>
-      <View style={styles.user}>
-        <View>
-          <View style={styles.avatar}>
-            <Text style={text.heading}>TÚ</Text>
-          </View>
-          <View style={styles.dot} />
-        </View>
-        <View style={styles.details}>
-          <Text style={text.heading}>Tu perfil</Text>
-          <Text style={text.body}>
-            Nivel {level} · {levels[level - 1].name}
-          </Text>
-        </View>
+      <View style={styles.details}>
+        <Text style={text.heading}>Tu perfil</Text>
+        <Text style={text.body}>
+          Nivel {level} · {levels[level - 1].name}
+        </Text>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { gap: spacing.lg },
   bar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   stats: { flexDirection: 'row', gap: spacing.sm },
   chip: {
