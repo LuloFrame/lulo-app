@@ -1,0 +1,375 @@
+{
+  "id": "availability-redundancy",
+  "status": "ready",
+  "title": "Redundancia",
+  "summary": "El punto único de falla y cómo tener repuesto.",
+  "screens": [
+    {
+      "type": "text",
+      "role": "problem",
+      "body": "Se apaga tu único balanceador. Tus 3 servidores están sanos, pero las ventas pasan de 300 por minuto a 0.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "user",
+              "icon": "users",
+              "name": "Usuario",
+              "tech": "Persona"
+            }
+          ],
+          [
+            {
+              "id": "lb",
+              "icon": "balancer",
+              "name": "Balanceador",
+              "tech": "Nginx",
+              "down": true
+            }
+          ],
+          [
+            {
+              "id": "api1",
+              "icon": "server",
+              "name": "API 1",
+              "tech": "Node.js"
+            },
+            {
+              "id": "api2",
+              "icon": "server",
+              "name": "API 2",
+              "tech": "Node.js"
+            },
+            {
+              "id": "api3",
+              "icon": "server",
+              "name": "API 3",
+              "tech": "Node.js"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "user",
+            "to": "lb",
+            "label": "no responde"
+          },
+          {
+            "from": "lb",
+            "to": "api1",
+            "label": "HTTP"
+          },
+          {
+            "from": "lb",
+            "to": "api2",
+            "label": "HTTP"
+          },
+          {
+            "from": "lb",
+            "to": "api3",
+            "label": "HTTP"
+          }
+        ]
+      }
+    },
+    {
+      "type": "guess",
+      "question": {
+        "prompt": "Para que la caída de un balanceador no deje tu tienda por fuera, ¿qué harías?",
+        "options": [
+          "Comprar un balanceador más potente",
+          "Poner un segundo balanceador",
+          "Agregar dos servidores más"
+        ],
+        "answer": 1,
+        "why": "Más potencia o más servidores no sirven si el único balanceador se apaga: nadie llega a ellos."
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "Si cae un servidor, los otros lo cubren. Al balanceador nadie lo cubre: es un *punto único de falla* (single point of failure), una pieza que, si se cae sola, tumba todo.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "user",
+              "icon": "users",
+              "name": "Usuario",
+              "tech": "Persona"
+            }
+          ],
+          [
+            {
+              "id": "lb",
+              "icon": "balancer",
+              "name": "Balanceador",
+              "tech": "Nginx"
+            }
+          ],
+          [
+            {
+              "id": "api1",
+              "icon": "server",
+              "name": "API 1",
+              "tech": "Node.js"
+            },
+            {
+              "id": "api2",
+              "icon": "server",
+              "name": "API 2",
+              "tech": "Node.js",
+              "down": true
+            },
+            {
+              "id": "api3",
+              "icon": "server",
+              "name": "API 3",
+              "tech": "Node.js"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "user",
+            "to": "lb",
+            "label": "HTTPS"
+          },
+          {
+            "from": "lb",
+            "to": "api1",
+            "label": "HTTP"
+          },
+          {
+            "from": "lb",
+            "to": "api2",
+            "label": "HTTP"
+          },
+          {
+            "from": "lb",
+            "to": "api3",
+            "label": "HTTP"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "La salida es la *redundancia*: tener repuesto. En activo-pasivo, un balanceador atiende y otro espera. Si el primero deja de dar señales, el segundo toma su dirección IP.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "user",
+              "icon": "users",
+              "name": "Usuario",
+              "tech": "Persona"
+            }
+          ],
+          [
+            {
+              "id": "lb",
+              "icon": "balancer",
+              "name": "Balanceador 1",
+              "tech": "Nginx · caído",
+              "down": true
+            },
+            {
+              "id": "lb2",
+              "icon": "balancer",
+              "name": "Balanceador 2",
+              "tech": "Nginx · relevo"
+            }
+          ],
+          [
+            {
+              "id": "api",
+              "icon": "server",
+              "name": "Tus API",
+              "tech": "Node.js · 3 copias"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "user",
+            "to": "lb",
+            "label": "no responde"
+          },
+          {
+            "from": "user",
+            "to": "lb2",
+            "label": "misma IP"
+          },
+          {
+            "from": "lb2",
+            "to": "api",
+            "label": "HTTP"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "how",
+      "body": "En *activo-activo* los dos atienden a la vez. Si uno cae, el otro recibe todo, así que cada uno debe poder solo con la carga completa.",
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "user",
+              "icon": "users",
+              "name": "Usuario",
+              "tech": "Persona"
+            }
+          ],
+          [
+            {
+              "id": "lb",
+              "icon": "balancer",
+              "name": "Balanceador 1",
+              "tech": "Nginx · activo"
+            },
+            {
+              "id": "lb2",
+              "icon": "balancer",
+              "name": "Balanceador 2",
+              "tech": "Nginx · activo"
+            }
+          ],
+          [
+            {
+              "id": "api",
+              "icon": "server",
+              "name": "Tus API",
+              "tech": "Node.js · 3 copias"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "user",
+            "to": "lb",
+            "label": "mitad"
+          },
+          {
+            "from": "user",
+            "to": "lb2",
+            "label": "mitad"
+          },
+          {
+            "from": "lb",
+            "to": "api",
+            "label": "HTTP"
+          },
+          {
+            "from": "lb2",
+            "to": "api",
+            "label": "HTTP"
+          }
+        ]
+      }
+    },
+    {
+      "type": "text",
+      "role": "tradeoff",
+      "body": "El repuesto se paga y se vigila, aunque solo esté esperando. Y si nunca lo pruebas, puedes descubrir que no funcionaba justo cuando lo necesitas."
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Si se cae sola, ¿qué pieza todavía tumba tu tienda?",
+        "options": [
+          "Un balanceador",
+          "Una copia de la API",
+          "La base de datos"
+        ],
+        "answer": 2,
+        "why": "Todo lo demás tiene repuesto. La base de datos es una sola."
+      },
+      "drawing": {
+        "kind": "c4",
+        "rows": [
+          [
+            {
+              "id": "lb",
+              "icon": "balancer",
+              "name": "Balanceador 1",
+              "tech": "Nginx"
+            },
+            {
+              "id": "lb2",
+              "icon": "balancer",
+              "name": "Balanceador 2",
+              "tech": "Nginx"
+            }
+          ],
+          [
+            {
+              "id": "api",
+              "icon": "server",
+              "name": "Tus API",
+              "tech": "Node.js · 3 copias"
+            }
+          ],
+          [
+            {
+              "id": "db",
+              "icon": "database",
+              "name": "Base de datos",
+              "tech": "PostgreSQL"
+            }
+          ]
+        ],
+        "arrows": [
+          {
+            "from": "lb",
+            "to": "api",
+            "label": "HTTP"
+          },
+          {
+            "from": "lb2",
+            "to": "api",
+            "label": "HTTP"
+          },
+          {
+            "from": "api",
+            "to": "db",
+            "label": "SQL"
+          }
+        ]
+      }
+    },
+    {
+      "type": "decide",
+      "question": {
+        "prompt": "Dos balanceadores activo-activo aguantan 1.000 peticiones por segundo cada uno. Llegan 1.600 y uno cae. ¿Qué pasa?",
+        "options": [
+          "El que queda se satura",
+          "Nada: el otro cubre todo",
+          "La tienda se cae por completo"
+        ],
+        "answer": 0,
+        "why": "Al que queda le llegan 1.600 y aguanta 1.000. Tener dos no basta si cada uno no puede con toda la carga."
+      }
+    },
+    {
+      "type": "text",
+      "role": "bridge",
+      "body": "Tu base de datos sigue siendo una sola. Copiarla es más difícil, porque sus datos cambian todo el tiempo. ¿Cómo mantienes una copia al día y lista para entrar?"
+    }
+  ],
+  "deepDive": {
+    "cards": [
+      "La dirección que pasa de un balanceador a otro es una *IP virtual*. En servidores propios puede moverla keepalived. En la nube esto a menudo no funciona y se usan otros mecanismos.",
+      "En activo-activo, cada balanceador puede tener su IP y el DNS (el directorio de nombres) entregar las dos para un mismo dominio. Si uno cae, el otro puede tomar su IP.",
+      "Dos piezas al 99% que fallan de forma *independiente* solo caen juntas el 0,01% del tiempo: en teoría, 99,99%. Un error de configuración copiado en ambas rompe esa cuenta."
+    ],
+    "interview": "¿Usarías activo-pasivo o activo-activo en tu balanceador? Explica qué cambia en costo, capacidad y pruebas."
+  }
+}

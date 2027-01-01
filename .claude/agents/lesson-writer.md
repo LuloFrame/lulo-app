@@ -53,6 +53,9 @@ too, so nothing may be wrong in order to be simple.
   replica, or two zones.
 - Bars: amounts to compare at a glance, such as time down per year or before and after.
 - Sequence: who says what to whom, in order. Also the basis of an "order" exercise.
+- Arrows must not cross, or their labels print on top of each other. Arrows between boxes of the
+  same row show no label. The tests catch neither.
+- Under a question, use at most 3 rows, so the explanation of the answer fits on the screen.
 - Labels are short. The limits are enforced in src/content/validate.ts: read it before drawing.
 - If a drawing type cannot show the idea, say so in your report. Do not bend it.
 
