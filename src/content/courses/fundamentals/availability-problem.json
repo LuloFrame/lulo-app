@@ -11,19 +11,65 @@
       "drawing": {
         "kind": "c4",
         "rows": [
-          [{ "id": "user", "icon": "users", "name": "Usuario", "tech": "Persona" }],
-          [{ "id": "lb", "icon": "balancer", "name": "Balanceador", "tech": "Nginx · caído" }],
           [
-            { "id": "api1", "icon": "server", "name": "API 1", "tech": "Node.js" },
-            { "id": "api2", "icon": "server", "name": "API 2", "tech": "Node.js" },
-            { "id": "api3", "icon": "server", "name": "API 3", "tech": "Node.js" }
+            {
+              "id": "user",
+              "icon": "users",
+              "name": "Usuario",
+              "tech": "Persona"
+            }
+          ],
+          [
+            {
+              "id": "lb",
+              "icon": "balancer",
+              "name": "Balanceador",
+              "tech": "Nginx",
+              "down": true
+            }
+          ],
+          [
+            {
+              "id": "api1",
+              "icon": "server",
+              "name": "API 1",
+              "tech": "Node.js"
+            },
+            {
+              "id": "api2",
+              "icon": "server",
+              "name": "API 2",
+              "tech": "Node.js"
+            },
+            {
+              "id": "api3",
+              "icon": "server",
+              "name": "API 3",
+              "tech": "Node.js"
+            }
           ]
         ],
         "arrows": [
-          { "from": "user", "to": "lb", "label": "no responde" },
-          { "from": "lb", "to": "api1", "label": "HTTP" },
-          { "from": "lb", "to": "api2", "label": "HTTP" },
-          { "from": "lb", "to": "api3", "label": "HTTP" }
+          {
+            "from": "user",
+            "to": "lb",
+            "label": "no responde"
+          },
+          {
+            "from": "lb",
+            "to": "api1",
+            "label": "HTTP"
+          },
+          {
+            "from": "lb",
+            "to": "api2",
+            "label": "HTTP"
+          },
+          {
+            "from": "lb",
+            "to": "api3",
+            "label": "HTTP"
+          }
         ]
       }
     },
@@ -36,7 +82,11 @@
       "type": "guess",
       "question": {
         "prompt": "Prometes que tu app funciona el 99% del tiempo. ¿Cuánto puede estar caída al año?",
-        "options": ["Unos 50 minutos", "Casi 4 días", "Unas 9 horas"],
+        "options": [
+          "Unos 50 minutos",
+          "Casi 4 días",
+          "Unas 9 horas"
+        ],
         "answer": 1,
         "why": "El 1% de 365 días son 3,65 días. Un 99% suena altísimo, pero deja casi 4 días por fuera."
       }
@@ -44,18 +94,61 @@
     {
       "type": "text",
       "role": "how",
-      "body": "Eso es la *disponibilidad* (availability): el porcentaje del tiempo en que tu app funciona cuando la necesitan. Se mide en un periodo, como un mes o un año."
+      "body": "Eso es la *disponibilidad* (availability): el porcentaje del tiempo en que tu app funciona. Aquí, un año con 99%.",
+      "drawing": {
+        "kind": "bars",
+        "bars": [
+          {
+            "label": "Funcionando",
+            "value": 99,
+            "text": "361 días"
+          },
+          {
+            "label": "Caída",
+            "value": 1,
+            "text": "3,65 días",
+            "bad": true
+          }
+        ]
+      }
     },
     {
       "type": "text",
       "role": "how",
-      "body": "Así se ve en tiempo caído al año. 99% → 3,65 días\n99,9% → 8,76 horas\n99,99% → 52,6 minutos.\nCada nueve que sumas te deja diez veces menos tiempo para fallar."
+      "body": "Cada nueve que sumas te deja *diez veces* menos tiempo para fallar. Las barras son tiempo caído en un año.",
+      "drawing": {
+        "kind": "bars",
+        "bars": [
+          {
+            "label": "99%",
+            "value": 5256,
+            "text": "3,65 días",
+            "bad": true
+          },
+          {
+            "label": "99,9%",
+            "value": 525.6,
+            "text": "8,76 horas",
+            "bad": true
+          },
+          {
+            "label": "99,99%",
+            "value": 52.6,
+            "text": "52,6 min",
+            "bad": true
+          }
+        ]
+      }
     },
     {
       "type": "decide",
       "question": {
         "prompt": "Este año tu tienda solo se cayó una vez, durante 2 horas. ¿Qué meta anual cumpliste?",
-        "options": ["Las dos: 99,9% y 99,99%", "Ninguna de las dos", "Solo la de 99,9%"],
+        "options": [
+          "Las dos: 99,9% y 99,99%",
+          "Ninguna de las dos",
+          "Solo la de 99,9%"
+        ],
         "answer": 2,
         "why": "Las 2 horas caben en las 8,76 que permite 99,9%, pero pasan de los 52,6 minutos de 99,99%."
       }
@@ -69,7 +162,11 @@
       "type": "decide",
       "question": {
         "prompt": "Tu equipo usa un tablero de tareas en horario de oficina. Si se cae un rato, solo se atrasa. ¿Qué meta anual eliges?",
-        "options": ["99,9%: unas 9 horas de caída", "99,999%: unos 5 minutos de caída", "100%: que nunca se caiga"],
+        "options": [
+          "99,9%: unas 9 horas de caída",
+          "99,999%: unos 5 minutos de caída",
+          "100%: que nunca se caiga"
+        ],
         "answer": 0,
         "why": "Un rato caído no causa daño grave, así que 99,9% basta. Pagar por 99,999% casi no se notaría, y un 100% no lo puedes prometer."
       }

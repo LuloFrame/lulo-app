@@ -33,7 +33,7 @@ export type ClusterSpec = {
 /** A C4 drawing: rows of boxes and one-way labelled arrows. */
 export type C4Spec = {
   kind: 'c4';
-  rows: { id: string; icon: 'users' | 'balancer' | 'server' | 'database' | 'cache'; name: string; tech: string }[][];
+  rows: { id: string; icon: 'users' | 'balancer' | 'server' | 'database' | 'cache'; name: string; tech: string; down?: boolean }[][];
   arrows: { from: string; to: string; label: string }[];
   /** Where the boxes run (a deployment node), around rows `from` to `to`. */
   frame?: { label: string; from: number; to: number };
@@ -46,7 +46,13 @@ export type SequenceSpec = {
   messages: { from: number; to: number; label: string; reply?: boolean }[];
 };
 
-export type DrawingSpec = ClusterSpec | C4Spec | SequenceSpec;
+/** Amounts compared to scale, such as time down per year. */
+export type BarsSpec = {
+  kind: 'bars';
+  bars: { label: string; value: number; text: string; bad?: boolean }[];
+};
+
+export type DrawingSpec = ClusterSpec | C4Spec | SequenceSpec | BarsSpec;
 
 /** Tap the messages of a sequence in order. `steps` are written in the right order. */
 export type OrderExercise = {

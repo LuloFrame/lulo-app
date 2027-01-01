@@ -28,7 +28,7 @@ export type Diagram = {
 };
 
 type Model = {
-  rows: { id: string; icon: NodeKind; name: string; tech: string }[][];
+  rows: { id: string; icon: NodeKind; name: string; tech: string; down?: boolean }[][];
   arrows: Link[];
   frame?: Diagram['frame'];
 };
@@ -36,7 +36,7 @@ type Model = {
 /** A C4 drawing: every box says what it is built with, every arrow what it does. */
 export function c4({ rows, arrows, frame }: Model): Diagram {
   return {
-    layers: rows.map((row) => row.map(({ id, icon, name, tech }) => ({ id, kind: icon, label: name, detail: `[${tech}]` }))),
+    layers: rows.map((row) => row.map(({ id, icon, name, tech, down }) => ({ id, kind: icon, label: name, detail: `[${tech}]`, ...(down && { status: 'down' as const }) }))),
     links: arrows,
     frame,
     still: true,

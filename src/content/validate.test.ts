@@ -58,6 +58,15 @@ test('checks the arrows of a C4 drawing and the actors of a sequence', () => {
   ]);
 });
 
+test('bars need a size and a text', () => {
+  const drawing = { kind: 'bars', bars: [{ label: '99%', value: 10, text: '3 días' }, { label: '99,9%', value: 0, text: '' }] };
+  const screens = [{ ...screen('problem'), drawing }, decide, decide, screen('how'), screen('bridge')];
+  assert.deepEqual(validateSection({ ...ready, screens }), [
+    'screens[0].drawing.bars[1].text: missing text',
+    'screens[0].drawing.bars[1].value: must be above 0',
+  ]);
+});
+
 test('every section file is valid and belongs to one topic', () => {
   for (const course of readdirSync(courses)) {
     const files = readdirSync(new URL(`${course}/`, courses)).filter((file) => file !== 'course.json');
