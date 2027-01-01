@@ -86,6 +86,16 @@ export function validateSection(section: unknown): string[] {
       if (!ROLES.includes(screen.role as string)) errors.push(`${path}.role: must be one of ${ROLES.join(', ')}`);
       text(screen.body, `${path}.body`);
       if (screen.drawing !== undefined) drawing(screen.drawing, `${path}.drawing`);
+      if (screen.config !== undefined) {
+        list(screen.config, `${path}.config`, 2, 3).forEach((variant, n) => {
+          const item = variant as Data;
+          text(item.label, `${path}.config[${n}].label`, 18);
+          const code = list(item.code, `${path}.config[${n}].code`, 1, 8);
+          code.forEach((line) => text(line, `${path}.config[${n}].code`, 34));
+          if (!code[item.mark as number]) errors.push(`${path}.config[${n}].mark: must be a line of the code`);
+          cluster(item.drawing, `${path}.config[${n}].drawing`);
+        });
+      }
     } else if (screen.type === 'guess' || screen.type === 'decide') {
       question(screen.question, `${path}.question`);
       if (screen.drawing !== undefined) drawing(screen.drawing, `${path}.drawing`);

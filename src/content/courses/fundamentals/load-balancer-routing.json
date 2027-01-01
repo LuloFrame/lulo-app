@@ -35,7 +35,7 @@
     {
       "type": "text",
       "role": "how",
-      "body": "Por turnos (round robin): uno, dos, tres y otra vez. Va bien si los servidores son iguales.",
+      "body": "Por *turnos* (round robin): uno, dos, tres y otra vez. Va bien si los servidores son iguales.",
       "drawing": {
         "trafficRps": 180,
         "capacityRps": 100,
@@ -46,7 +46,7 @@
     {
       "type": "text",
       "role": "how",
-      "body": "Con pesos: el grande recibe 2 peticiones por cada 1 que reciben los otros.",
+      "body": "Con *pesos*: el grande recibe 2 peticiones por cada 1 que reciben los otros.",
       "drawing": {
         "trafficRps": 360,
         "capacityRps": 100,
@@ -62,7 +62,7 @@
     {
       "type": "text",
       "role": "how",
-      "body": "Menos conexiones: va al que tiene menos en curso. Útil si unas peticiones tardan mucho.",
+      "body": "*Menos conexiones*: va al que tiene menos en curso. Útil si unas peticiones tardan mucho.",
       "drawing": {
         "trafficRps": 180,
         "capacityRps": 100,
@@ -92,7 +92,77 @@
     {
       "type": "text",
       "role": "how",
-      "body": "No lo programas tú: Nginx trae turnos, pesos y menos conexiones. Eliges en la configuración."
+      "body": "No lo programas tú: *Nginx* ya lo trae.",
+      "config": [
+        {
+          "label": "Turnos",
+          "code": [
+            "upstream api {",
+            "  # así viene: turnos",
+            "  server 10.0.0.1;",
+            "  server 10.0.0.2;",
+            "  server 10.0.0.3;",
+            "}"
+          ],
+          "mark": 1,
+          "drawing": {
+            "trafficRps": 360,
+            "capacityRps": 100,
+            "servers": 3,
+            "capacities": [
+              200,
+              100,
+              100
+            ]
+          }
+        },
+        {
+          "label": "Pesos",
+          "code": [
+            "upstream api {",
+            "  # turnos, con pesos",
+            "  server 10.0.0.1 weight=2;",
+            "  server 10.0.0.2;",
+            "  server 10.0.0.3;",
+            "}"
+          ],
+          "mark": 2,
+          "drawing": {
+            "trafficRps": 360,
+            "capacityRps": 100,
+            "servers": 3,
+            "capacities": [
+              200,
+              100,
+              100
+            ],
+            "weighted": true
+          }
+        },
+        {
+          "label": "Conexiones",
+          "code": [
+            "upstream api {",
+            "  least_conn;",
+            "  server 10.0.0.1;",
+            "  server 10.0.0.2;",
+            "  server 10.0.0.3;",
+            "}"
+          ],
+          "mark": 1,
+          "drawing": {
+            "trafficRps": 180,
+            "capacityRps": 100,
+            "servers": 3,
+            "view": "connections",
+            "connections": [
+              12,
+              3,
+              9
+            ]
+          }
+        }
+      ]
     },
     {
       "type": "decide",
