@@ -89,6 +89,13 @@ export function validateSection(section: unknown): string[] {
     } else if (screen.type === 'guess' || screen.type === 'decide') {
       question(screen.question, `${path}.question`);
       if (screen.drawing !== undefined) drawing(screen.drawing, `${path}.drawing`);
+    } else if (screen.type === 'order') {
+      const exercise = isObject(screen.exercise) ? screen.exercise : {};
+      text(exercise.prompt, `${path}.exercise.prompt`);
+      text(exercise.why, `${path}.exercise.why`);
+      const steps = list(exercise.steps, `${path}.exercise.steps`, 3, 6) as Data[];
+      steps.forEach((step, n) => text(step?.text, `${path}.exercise.steps[${n}].text`, 60));
+      sequence({ actors: exercise.actors, messages: steps }, `${path}.exercise`);
     } else if (screen.type === 'simulator') {
       if (!isObject(screen.scenario)) return errors.push(`${path}.scenario: missing scenario`);
       text(screen.scenario.task, `${path}.scenario.task`);

@@ -10,19 +10,6 @@
       "body": "Llega alguien nuevo al equipo. Le explicas el sistema hablando y cada uno termina imaginando algo distinto."
     },
     {
-      "type": "guess",
-      "question": {
-        "prompt": "¿Cómo se lo explicarías?",
-        "options": [
-          "Mostrando todo el código",
-          "Con dibujos, de lo general al detalle",
-          "Con un solo dibujo que tenga todo"
-        ],
-        "answer": 1,
-        "why": "Como un mapa: primero la ciudad, luego la calle. Cada dibujo responde una pregunta."
-      }
-    },
-    {
       "type": "text",
       "role": "how",
       "body": "C4 dibuja un sistema con cuatro niveles de zoom: contexto, contenedores, componentes y código. Casi siempre bastan los dos primeros."
@@ -211,6 +198,60 @@
             "reply": true
           }
         ]
+      }
+    },
+    {
+      "type": "order",
+      "exercise": {
+        "prompt": "Alguien compra. Arma la petición en orden.",
+        "actors": [
+          "Usuario",
+          "Balanceador",
+          "API 1",
+          "Base"
+        ],
+        "steps": [
+          {
+            "from": 0,
+            "to": 1,
+            "label": "POST /compra",
+            "text": "El usuario envía la compra"
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "label": "reenvía",
+            "text": "El balanceador elige la API 1"
+          },
+          {
+            "from": 2,
+            "to": 3,
+            "label": "guardar",
+            "text": "La API 1 guarda la compra"
+          },
+          {
+            "from": 3,
+            "to": 2,
+            "label": "listo",
+            "reply": true,
+            "text": "La base confirma que quedó guardada"
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "label": "201",
+            "reply": true,
+            "text": "La API 1 responde al balanceador"
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "label": "201",
+            "reply": true,
+            "text": "El usuario recibe la confirmación"
+          }
+        ],
+        "why": "La petición baja hasta los datos y la respuesta vuelve por el mismo camino."
       }
     },
     {

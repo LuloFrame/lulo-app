@@ -77,6 +77,60 @@
       }
     },
     {
+      "type": "order",
+      "exercise": {
+        "prompt": "En plena venta, Leo paga. Ordena lo que pasa.",
+        "actors": [
+          "Leo",
+          "Balanceador",
+          "API 2",
+          "Redis"
+        ],
+        "steps": [
+          {
+            "from": 0,
+            "to": 1,
+            "label": "POST /pago",
+            "text": "Leo envía el pago"
+          },
+          {
+            "from": 1,
+            "to": 2,
+            "label": "reenvía",
+            "text": "El balanceador elige la API 2"
+          },
+          {
+            "from": 2,
+            "to": 3,
+            "label": "¿carrito?",
+            "text": "La API 2 pide el carrito a Redis"
+          },
+          {
+            "from": 3,
+            "to": 2,
+            "label": "3 cosas",
+            "reply": true,
+            "text": "Redis devuelve el carrito"
+          },
+          {
+            "from": 2,
+            "to": 1,
+            "label": "200 OK",
+            "reply": true,
+            "text": "La API 2 confirma el pago"
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "label": "200 OK",
+            "reply": true,
+            "text": "La confirmación llega a Leo"
+          }
+        ],
+        "why": "El carrito vive en Redis: cualquier API puede cobrarlo."
+      }
+    },
+    {
       "type": "decide",
       "question": {
         "prompt": "Antes de la venta revisas el despliegue. ¿Cuál de estas piezas, si cae sola, deja a todos fuera?",
